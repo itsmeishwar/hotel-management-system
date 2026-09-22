@@ -2,6 +2,7 @@ const { Reservation, Guest, Room, Billing, Housekeeping } = require('../models')
 const { Op } = require('sequelize');
 const moment = require('moment');
 const nodemailer = require('nodemailer');
+const { like } = require('../utils/like');
 
 class FrontDeskController {
   // Get dashboard data for front desk
@@ -507,10 +508,10 @@ class FrontDeskController {
             { blacklisted: false },
             {
               [Op.or]: [
-                { firstName: { [Op.iLike]: `%${query}%` } },
-                { lastName: { [Op.iLike]: `%${query}%` } },
-                { email: { [Op.iLike]: `%${query}%` } },
-                { phoneNumber: { [Op.iLike]: `%${query}%` } }
+                { firstName: like(`%${query}%`) },
+                { lastName: like(`%${query}%`) },
+                { email: like(`%${query}%`) },
+                { phoneNumber: like(`%${query}%`) }
               ]
             }
           ]

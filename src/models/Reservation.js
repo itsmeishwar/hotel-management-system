@@ -37,7 +37,12 @@ const Reservation = sequelize.define('Reservation', {
     validate: {
       isDate: true,
       isAfterToday(value) {
-        if (value && new Date(value) < new Date()) {
+        if (!value) return;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const checkIn = new Date(value);
+        checkIn.setHours(0, 0, 0, 0);
+        if (checkIn < today) {
           throw new Error('Check-in date cannot be in the past');
         }
       }

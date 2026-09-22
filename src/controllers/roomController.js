@@ -1,5 +1,6 @@
 const { Room, Reservation, Housekeeping } = require('../models');
 const { Op } = require('sequelize');
+const { like } = require('../utils/like');
 
 class RoomController {
   // Get all rooms with pagination and filtering
@@ -477,8 +478,8 @@ class RoomController {
         where: {
           isActive: true,
           [Op.or]: [
-            { roomNumber: { [Op.iLike]: `%${query}%` } },
-            { roomType: { [Op.iLike]: `%${query}%` } }
+            { roomNumber: like(`%${query}%`) },
+            { roomType: like(`%${query}%`) }
           ]
         },
         limit: 20,

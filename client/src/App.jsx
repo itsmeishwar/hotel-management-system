@@ -23,7 +23,7 @@ function ProtectedRoute({ children }) {
 }
 
 function DefaultRedirect() {
-  const { user, canAccessNav } = useAuth();
+  const { canAccessNav } = useAuth();
   const routes = [
     { to: '/front-desk', item: { permission: 'checkin', roles: ['front_desk'] } },
     { to: '/housekeeping', item: { permission: 'housekeeping.read', roles: ['housekeeping'] } },

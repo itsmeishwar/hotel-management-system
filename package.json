@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "migrate": "node src/database/migrate.js",
-    "seed": "node src/database/seed.js"
+    "seed": "node src/database/seed.js",
+    "client": "npm run dev --prefix client",
+    "client:build": "npm run build --prefix client"
   },
   "keywords": [
     "hotel",

@@ -41,6 +41,8 @@ tmp/
 temp/
 .temp/
 .tmp/
+*.sqlite
+*.sqlite-journal
 
 # Editor & OS files
 .DS_Store

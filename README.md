@@ -1,128 +1,95 @@
-# Hotel Management System (HMS)
+# Hotel Management System
 
-A comprehensive, cloud-based Hotel Management System built for 2025 standards with modern architecture and full automation capabilities.
+Staff operations for a single property: front desk, rooms, housekeeping, billing, and reports. The API is Express; the staff UI is a React app in `client/`.
 
-## 🏨 Features
+## What it covers
 
-### Core Modules
-- **Guest Management & CRM** - Complete guest profiles, preferences, and loyalty programs
-- **Reservation & Booking** - Real-time availability, OTA integration, mobile check-in
-- **Room Management** - Inventory tracking, housekeeping coordination, maintenance
-- **Front Desk Operations** - Seamless check-in/out, key management, guest services
-- **Housekeeping Management** - Real-time status updates, task scheduling, inventory
-- **Billing & Finance** - Automated invoicing, payment processing, financial reporting
-- **Rate Management** - Dynamic pricing, demand forecasting, competitor analysis
-- **Analytics & Reporting** - Real-time dashboards, KPI tracking, business insights
-- **Channel Management** - Multi-platform distribution, inventory synchronization
-- **Staff Management** - Role-based access, scheduling, performance tracking
+- Guest profiles and lookup
+- Reservations, walk-ins, check-in and check-out
+- Room inventory and floor status
+- Housekeeping task lists
+- Invoices and a simple occupancy/revenue overview
 
-### Advanced Features
-- **AI-Powered Demand Forecasting**
-- **Mobile Guest Apps**
-- **Self-Service Check-in/Check-out**
-- **Real-Time Notifications**
-- **Multi-Property Support**
-- **API-First Architecture**
-
-## 🚀 Quick Start
+## Quick start
 
 ### Prerequisites
+
 - Node.js 18+
-- PostgreSQL 14+
-- Redis (for caching)
+- SQLite (default for local work) or PostgreSQL 14+
 
 ### Installation
 
 ```bash
-# Clone the repository
 git clone <repository-url>
 cd hotel-management-system
 
-# Install dependencies
 npm install
+cd client && npm install && cd ..
 
-# Set up environment variables
 cp .env.example .env
-# Edit .env with your configuration
+# For local SQLite, set:
+# DB_DIALECT=sqlite
+# DB_STORAGE=./database.sqlite
+# CORS_ORIGIN=http://localhost:5173
 
-# Run database migrations
 npm run migrate
-
-# Seed database with sample data
 npm run seed
 
-# Start development server
+# API: http://localhost:3000
 npm run dev
+
+# Staff UI: http://localhost:5173
+npm run client
 ```
 
-### Environment Variables
+Demo logins (password `admin123`):
+
+- `frontdesk@hotel.com`
+- `housekeeping@hotel.com`
+- `manager@hotel.com`
+- `admin@hotel.com`
+
+### Environment variables
 
 ```env
-# Database
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=hotel_management
-DB_USER=postgres
-DB_PASSWORD=password
-
-# JWT
+DB_DIALECT=sqlite
+DB_STORAGE=./database.sqlite
 JWT_SECRET=your-secret-key
 JWT_EXPIRES_IN=24h
-
-# Email
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
-
-# Application
-APP_PORT=3000
-APP_ENV=development
+CORS_ORIGIN=http://localhost:5173
+PORT=3000
 ```
 
-## 📊 Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Hotel Management System (HMS)              │
+│                    Hotel Management System                    │
 ├─────────────────────────────────────────────────────────────┤
-│  User Interface & Dashboard Layer (React/Vue.js)            │
+│  Staff UI (React + Vite in client/)                         │
 ├─────────────────────────────────────────────────────────────┤
-│  Core Business Logic & Processing Layer (Node.js/Express)   │
+│  API (Node.js / Express)                                    │
 ├─────────────────────────────────────────────────────────────┤
-│  Unified Database Layer (PostgreSQL + Redis Cache)          │
-├─────────────────────────────────────────────────────────────┤
-│  Integration & External Connections Layer                  │
-│  OTAs | GDS | POS | Payments | Smart Locks | CRM           │
+│  Database (SQLite locally, PostgreSQL in production)        │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## 🔧 Technology Stack
+## Stack
 
 ### Backend
 - **Runtime**: Node.js 18+
 - **Framework**: Express.js
-- **Database**: PostgreSQL 14+
+- **Database**: SQLite or PostgreSQL
 - **ORM**: Sequelize
-- **Cache**: Redis
 - **Authentication**: JWT + bcrypt
 - **Validation**: Joi
-- **Real-time**: Socket.IO
 
-### Frontend (Recommended)
-- **Framework**: React 18+ or Vue.js 3+
-- **State Management**: Redux/Vuex
-- **UI Library**: Material-UI or Tailwind CSS
-- **Charts**: Chart.js or D3.js
+### Frontend
+- **Framework**: React 18 + Vite
+- **Styling**: Tailwind CSS (custom hospitality tokens)
+- **Routing**: React Router
 
-### Infrastructure
-- **Cloud**: AWS/Azure/GCP
-- **Container**: Docker
-- **Orchestration**: Kubernetes
-- **CI/CD**: GitHub Actions
-- **Monitoring**: Prometheus + Grafana
-
-## 📱 API Documentation
+## API documentation
 
 ### Base URL
 ```

@@ -1,6 +1,7 @@
 const { Guest, Reservation } = require('../models');
 const { Op } = require('sequelize');
 const moment = require('moment');
+const { like } = require('../utils/like');
 
 class GuestController {
   // Get all guests with pagination and filtering
@@ -23,11 +24,11 @@ class GuestController {
       
       if (search) {
         whereClause[Op.or] = [
-          { firstName: { [Op.iLike]: `%${search}%` } },
-          { lastName: { [Op.iLike]: `%${search}%` } },
-          { email: { [Op.iLike]: `%${search}%` } },
-          { phoneNumber: { [Op.iLike]: `%${search}%` } },
-          { company: { [Op.iLike]: `%${search}%` } }
+          { firstName: like(`%${search}%`) },
+          { lastName: like(`%${search}%`) },
+          { email: like(`%${search}%`) },
+          { phoneNumber: like(`%${search}%`) },
+          { company: like(`%${search}%`) }
         ];
       }
       
@@ -314,11 +315,11 @@ class GuestController {
             { blacklisted: false },
             {
               [Op.or]: [
-                { firstName: { [Op.iLike]: `%${query}%` } },
-                { lastName: { [Op.iLike]: `%${query}%` } },
-                { email: { [Op.iLike]: `%${query}%` } },
-                { phoneNumber: { [Op.iLike]: `%${query}%` } },
-                { company: { [Op.iLike]: `%${query}%` } }
+                { firstName: like(`%${query}%`) },
+                { lastName: like(`%${query}%`) },
+                { email: like(`%${query}%`) },
+                { phoneNumber: like(`%${query}%`) },
+                { company: like(`%${query}%`) }
               ]
             }
           ]

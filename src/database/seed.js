@@ -1,5 +1,6 @@
-const { sequelize, User, Guest, Room, Rate, Channel } = require('../models');
+const { sequelize, User, Guest, Room, Rate, Channel, Reservation, Housekeeping } = require('../models');
 const bcrypt = require('bcryptjs');
+const moment = require('moment');
 
 async function seed() {
   try {
@@ -15,20 +16,17 @@ async function seed() {
       console.log('Database cleared and synchronized.');
     }
     
-    // Seed users
-    await seedUsers();
-    
-    // Seed rooms
-    await seedRooms();
-    
-    // Seed rates
-    await seedRates();
-    
-    // Seed channels
-    await seedChannels();
-    
-    // Seed sample guests
-    await seedGuests();
+    const users = await seedUsers();
+    const rooms = await seedRooms();
+    const guests = await seedGuests();
+
+    const admin = users.find((u) => u.role === 'admin');
+    const housekeeper = users.find((u) => u.role === 'housekeeping');
+    const frontDesk = users.find((u) => u.role === 'front_desk');
+
+    await seedRates(admin.id);
+    await seedChannels(admin.id);
+    await seedOperations({ rooms, guests, admin, housekeeper, frontDesk });
     
     console.log('Database seeding completed successfully!');
     process.exit(0);
@@ -94,13 +92,18 @@ async function seedUsers() {
         reports: ['read'],
         analytics: ['read'],
         users: ['read', 'write'],
-        settings: ['read', 'write']
+        settings: ['read', 'write'],
+        rooms: ['read'],
+        reservations: ['read'],
+        billing: ['read'],
+        housekeeping: ['read']
       }
     }
   ];
   
   await User.bulkCreate(users);
   console.log(`${users.length} users created.`);
+  return User.findAll();
 }
 
 async function seedRooms() {
@@ -199,9 +202,10 @@ async function seedRooms() {
   
   await Room.bulkCreate(rooms);
   console.log(`${rooms.length} rooms created.`);
+  return Room.findAll({ order: [['roomNumber', 'ASC']] });
 }
 
-async function seedRates() {
+async function seedRates(createdBy) {
   console.log('Seeding rates...');
   
   const rates = [
@@ -278,11 +282,11 @@ async function seedRates() {
     }
   ];
   
-  await Rate.bulkCreate(rates);
+  await Rate.bulkCreate(rates.map((rate) => ({ ...rate, createdBy })));
   console.log(`${rates.length} rates created.`);
 }
 
-async function seedChannels() {
+async function seedChannels(createdBy) {
   console.log('Seeding channels...');
   
   const channels = [
@@ -336,7 +340,7 @@ async function seedChannels() {
     }
   ];
   
-  await Channel.bulkCreate(channels);
+  await Channel.bulkCreate(channels.map((channel) => ({ ...channel, createdBy })));
   console.log(`${channels.length} channels created.`);
 }
 
@@ -425,6 +429,103 @@ async function seedGuests() {
   
   await Guest.bulkCreate(guests);
   console.log(`${guests.length} guests created.`);
+  return Guest.findAll({ order: [['lastName', 'ASC']] });
+}
+
+async function seedOperations({ rooms, guests, admin, housekeeper, frontDesk }) {
+  console.log('Seeding reservations and housekeeping...');
+
+  const today = moment().format('YYYY-MM-DD');
+  const tomorrow = moment().add(1, 'day').format('YYYY-MM-DD');
+  const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+  const inTwoDays = moment().add(2, 'days').format('YYYY-MM-DD');
+
+  const john = guests.find((g) => g.email === 'john.doe@email.com');
+  const jane = guests.find((g) => g.email === 'jane.smith@company.com');
+  const robert = guests.find((g) => g.email === 'robert.j@email.com');
+
+  const room1001 = rooms.find((r) => r.roomNumber === '1001');
+  const room1002 = rooms.find((r) => r.roomNumber === '1002');
+  const room2001 = rooms.find((r) => r.roomNumber === '2001');
+  const room2002 = rooms.find((r) => r.roomNumber === '2002');
+
+  const reservations = await Reservation.bulkCreate(
+    [
+      {
+        confirmationNumber: 'GVW10021',
+        guestId: john.id,
+        roomId: room1001.id,
+        checkInDate: today,
+        checkOutDate: tomorrow,
+        status: 'confirmed',
+        adults: 2,
+        children: 0,
+        roomRate: 99,
+        totalAmount: 99,
+        bookingSource: 'direct',
+        createdBy: frontDesk.id
+      },
+      {
+        confirmationNumber: 'GVW10022',
+        guestId: jane.id,
+        roomId: room1002.id,
+        checkInDate: yesterday,
+        checkOutDate: today,
+        status: 'checked_in',
+        actualCheckIn: moment().subtract(1, 'day').toDate(),
+        adults: 1,
+        children: 0,
+        roomRate: 99,
+        totalAmount: 99,
+        bookingSource: 'website',
+        createdBy: frontDesk.id
+      },
+      {
+        confirmationNumber: 'GVW10023',
+        guestId: robert.id,
+        roomId: room2001.id,
+        checkInDate: tomorrow,
+        checkOutDate: inTwoDays,
+        status: 'confirmed',
+        adults: 2,
+        children: 0,
+        roomRate: 149,
+        totalAmount: 149,
+        bookingSource: 'phone',
+        createdBy: admin.id
+      }
+    ],
+    { validate: false }
+  );
+
+  await room1001.update({ status: 'reserved' });
+  await room1002.update({ status: 'occupied', housekeepingStatus: 'clean' });
+  await room2001.update({ status: 'reserved' });
+  await room2002.update({ housekeepingStatus: 'dirty' });
+
+  await Housekeeping.bulkCreate([
+    {
+      roomId: room2002.id,
+      taskType: 'cleaning',
+      status: 'pending',
+      priority: 'high',
+      assignedTo: housekeeper.id,
+      scheduledDate: today,
+      createdBy: admin.id
+    },
+    {
+      roomId: room1002.id,
+      taskType: 'turnover',
+      status: 'pending',
+      priority: 'urgent',
+      assignedTo: housekeeper.id,
+      scheduledDate: today,
+      createdBy: frontDesk.id,
+      reservationId: reservations[1].id
+    }
+  ]);
+
+  console.log('Sample stays and housekeeping tasks created.');
 }
 
 // Run seeding if called directly

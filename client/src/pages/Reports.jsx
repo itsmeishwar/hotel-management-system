@@ -83,7 +83,13 @@ export default function Reports() {
         <div className="panel p-4">
           <p className="text-xs text-ink-faint uppercase tracking-wide">Occupancy</p>
           <p className="font-serif text-2xl mt-1">{rooms?.occupancyRate ?? 0}%</p>
-          <p className="text-xs text-ink-muted mt-1">
+          <div className="mt-3 h-1.5 bg-cream-200 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-olive"
+              style={{ width: `${Math.min(100, rooms?.occupancyRate ?? 0)}%` }}
+            />
+          </div>
+          <p className="text-xs text-ink-muted mt-2">
             {rooms?.occupied} of {rooms?.total} rooms
           </p>
         </div>

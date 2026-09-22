@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/Button';
 import { PROPERTY_NAME } from '../config';
@@ -14,7 +14,7 @@ const NAV_ITEMS = [
     to: '/rooms',
     label: 'Rooms',
     permission: 'rooms.read',
-    roles: ['housekeeping']
+    roles: ['housekeeping', 'management']
   },
   {
     to: '/reservations',
@@ -74,8 +74,7 @@ export default function AppShell() {
   }
 
   if (!user) {
-    navigate('/login', { replace: true });
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   const handleLogout = async () => {
