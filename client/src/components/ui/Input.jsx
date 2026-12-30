@@ -10,12 +10,12 @@ export function Input({ label, error, className = '', id, ...props }) {
       )}
       <input
         id={inputId}
-        className={`w-full px-3 py-2 text-sm bg-white border rounded-md transition-colors
-          ${error ? 'border-terracotta' : 'border-cream-300 focus:border-olive'}
-          placeholder:text-ink-faint`}
+        className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg transition-colors
+          ${error ? 'border-rose-500' : 'border-slate-200 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10'}
+          placeholder:text-slate-400`}
         {...props}
       />
-      {error && <p className="mt-1 text-xs text-terracotta">{error}</p>}
+      {error && <p className="mt-1 text-xs text-rose-700">{error}</p>}
     </div>
   );
 }

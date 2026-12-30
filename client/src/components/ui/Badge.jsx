@@ -1,22 +1,33 @@
 const variants = {
-  default: 'bg-cream-200 text-ink-muted',
-  arriving: 'bg-olive/10 text-olive-dark',
-  inhouse: 'bg-terracotta/10 text-terracotta',
-  departing: 'bg-status-cleaning/10 text-status-cleaning',
-  confirmed: 'bg-cream-200 text-ink-muted',
-  checked_in: 'bg-olive/10 text-olive-dark',
-  checked_out: 'bg-cream-200 text-ink-faint',
-  pending: 'bg-status-cleaning/10 text-status-cleaning',
-  in_progress: 'bg-terracotta/10 text-terracotta',
-  completed: 'bg-olive/10 text-olive-dark',
-  paid: 'bg-olive/10 text-olive-dark',
-  partial: 'bg-status-cleaning/10 text-status-cleaning',
-  overdue: 'bg-terracotta/10 text-terracotta',
-  available: 'bg-olive/10 text-olive-dark',
-  occupied: 'bg-terracotta/10 text-terracotta',
-  cleaning: 'bg-status-cleaning/10 text-status-cleaning',
-  dirty: 'bg-status-dirty/10 text-status-dirty',
-  clean: 'bg-olive/10 text-olive-dark'
+  default: 'bg-slate-100 text-slate-600',
+  arriving: 'bg-sky-50 text-sky-800',
+  inhouse: 'bg-emerald-50 text-emerald-800',
+  departing: 'bg-amber-50 text-amber-800',
+  confirmed: 'bg-sky-50 text-sky-800',
+  checked_in: 'bg-emerald-50 text-emerald-800',
+  checked_out: 'bg-slate-100 text-slate-500',
+  cancelled: 'bg-rose-50 text-rose-800',
+  pending: 'bg-amber-50 text-amber-800',
+  'in progress': 'bg-sky-50 text-sky-800',
+  in_progress: 'bg-sky-50 text-sky-800',
+  completed: 'bg-emerald-50 text-emerald-800',
+  paid: 'bg-emerald-50 text-emerald-800',
+  partial: 'bg-amber-50 text-amber-800',
+  overdue: 'bg-rose-50 text-rose-800',
+  available: 'bg-emerald-50 text-emerald-800',
+  occupied: 'bg-sky-50 text-sky-800',
+  cleaning: 'bg-amber-50 text-amber-800',
+  dirty: 'bg-rose-50 text-rose-800',
+  clean: 'bg-emerald-50 text-emerald-800',
+  ready: 'bg-emerald-50 text-emerald-800',
+  new: 'bg-sky-50 text-sky-800',
+  preparing: 'bg-amber-50 text-amber-800',
+  served: 'bg-violet-50 text-violet-800',
+  seated: 'bg-sky-50 text-sky-800',
+  reserved: 'bg-violet-50 text-violet-800',
+  urgent: 'bg-rose-50 text-rose-800',
+  high: 'bg-amber-50 text-amber-800',
+  normal: 'bg-slate-100 text-slate-600'
 };
 
 const labels = {
@@ -33,7 +44,7 @@ export function Badge({ status, children, className = '' }) {
 
   return (
     <span
-      className={`inline-block px-2 py-0.5 text-xs font-medium rounded capitalize ${style} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] leading-none font-semibold rounded-full capitalize ${style} ${className}`}
     >
       {text}
     </span>

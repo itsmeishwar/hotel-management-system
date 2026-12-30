@@ -1,384 +1,160 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useHotelData } from '../context/HotelDataContext';
 import { PageHeader } from '../components/ui/PageHeader';
+import { MetricCard } from '../components/ui/MetricCard';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { DataTable } from '../components/ui/DataTable';
-import { frontDeskApi } from '../lib/api';
+import { Icon } from '../components/ui/Icon';
+import { addGuest, createReservation, setReservationStatus } from '../lib/localStore';
 
-function formatToday() {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric'
-  });
-}
-
-function guestName(guest) {
-  if (!guest) return '—';
-  return `${guest.firstName} ${guest.lastName}`;
-}
+const today = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+};
+const name = (guest) => `${guest?.firstName || ''} ${guest?.lastName || ''}`.trim() || 'Guest';
 
 export default function FrontDesk() {
-  const [dashboard, setDashboard] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [selected, setSelected] = useState(null);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [actionError, setActionError] = useState('');
+  const { data, updateData } = useHotelData();
+  const [query, setQuery] = useState('');
   const [showWalkIn, setShowWalkIn] = useState(false);
-  const [walkInForm, setWalkInForm] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phoneNumber: '',
-    roomType: 'standard',
-    checkOutDate: '',
-    adults: 1,
-    amountPaid: 0
-  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', roomId: '', checkOut: '', adults: 1 });
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
+  const arrivals = data.reservations.filter((stay) => stay.checkIn === today() && ['arriving', 'confirmed'].includes(stay.status));
+  const departures = data.reservations.filter((stay) => ['departing', 'in_house'].includes(stay.status) && stay.checkOut <= today());
+  const searchResults = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return [];
+    return data.guests.filter((guest) => `${guest.firstName} ${guest.lastName} ${guest.email} ${guest.phone}`.toLowerCase().includes(term)).slice(0, 6);
+  }, [data.guests, query]);
+  const guestById = (id) => data.guests.find((guest) => guest.id === id);
+  const roomById = (id) => data.rooms.find((room) => room.id === id);
+
+  const updateStay = (stay, status) => {
     setError('');
     try {
-      const res = await frontDeskApi.dashboard();
-      setDashboard(res.data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
-
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (searchQuery.length < 2) return;
-    setSearching(true);
-    try {
-      const res = await frontDeskApi.searchGuests(searchQuery);
-      setSearchResults(res.data);
-    } catch {
-      setSearchResults([]);
-    } finally {
-      setSearching(false);
+      updateData((current) => setReservationStatus(current, stay.id, status));
+    } catch (actionError) {
+      setError(actionError.message);
     }
   };
 
-  const handleCheckIn = async () => {
-    if (!selected) return;
-    setActionLoading(true);
-    setActionError('');
+  const createWalkIn = (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setError('');
     try {
-      await frontDeskApi.quickCheckIn({ reservationId: selected.id });
-      setSelected(null);
-      await loadDashboard();
-    } catch (err) {
-      setActionError(err.message);
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleCheckOut = async () => {
-    if (!selected) return;
-    setActionLoading(true);
-    setActionError('');
-    try {
-      await frontDeskApi.quickCheckOut({ reservationId: selected.id });
-      setSelected(null);
-      await loadDashboard();
-    } catch (err) {
-      setActionError(err.message);
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleWalkIn = async (e) => {
-    e.preventDefault();
-    setActionLoading(true);
-    setActionError('');
-    const today = new Date().toISOString().split('T')[0];
-    try {
-      await frontDeskApi.walkIn({
-        guestData: {
-          firstName: walkInForm.firstName,
-          lastName: walkInForm.lastName,
-          email: walkInForm.email || undefined,
-          phoneNumber: walkInForm.phoneNumber || undefined
-        },
-        roomData: { roomType: walkInForm.roomType },
-        checkInDate: today,
-        checkOutDate: walkInForm.checkOutDate,
-        adults: walkInForm.adults,
-        children: 0,
-        amountPaid: Number(walkInForm.amountPaid) || 0
+      const next = addGuest(data, {
+        firstName: form.firstName,
+        lastName: form.lastName,
+        email: form.email,
+        phone: form.phone,
+        type: 'New'
       });
+      const guest = next.guests[0];
+      const withStay = createReservation(next, {
+        guestId: guest.id,
+        roomId: form.roomId,
+        checkIn: today(),
+        checkOut: form.checkOut,
+        adults: form.adults,
+        source: 'Walk-in'
+      });
+      updateData(withStay);
       setShowWalkIn(false);
-      setWalkInForm({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phoneNumber: '',
-        roomType: 'standard',
-        checkOutDate: '',
-        adults: 1,
-        amountPaid: 0
-      });
-      await loadDashboard();
-    } catch (err) {
-      setActionError(err.message);
+      setForm({ firstName: '', lastName: '', email: '', phone: '', roomId: '', checkOut: '', adults: 1 });
+    } catch (actionError) {
+      setError(actionError.message);
     } finally {
-      setActionLoading(false);
+      setSaving(false);
     }
   };
 
-  const stats = dashboard?.stats;
-  const arrivals = dashboard?.todayCheckIns || [];
-  const departures = dashboard?.todayCheckOuts || [];
-
-  const reservationColumns = [
-    {
-      key: 'guest',
-      label: 'Guest',
-      render: (row) => guestName(row.guest)
-    },
-    {
-      key: 'room',
-      label: 'Room',
-      render: (row) => (row.room ? `Room ${row.room.roomNumber}` : '—')
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (row) => <Badge status={row.status} />
-    }
-  ];
+  const renderStay = (stay, arrival) => {
+    const guest = guestById(stay.guestId);
+    const room = roomById(stay.roomId);
+    return (
+      <tr key={stay.id}>
+        <td><p className="font-semibold text-slate-800">{name(guest)}</p><p className="mt-0.5 text-[11px] text-slate-500">{stay.confirmation}</p></td>
+        <td><span className="font-semibold">{room?.roomNumber || '—'}</span><span className="ml-1.5 text-xs text-slate-400">{room?.roomType}</span></td>
+        <td className="text-xs text-slate-500">{arrival ? 'Arrival' : 'Departure'} · {arrival ? stay.checkIn : stay.checkOut}</td>
+        <td><Badge status={stay.status}>{stay.status.replace('_', ' ')}</Badge></td>
+        <td className="text-right">
+          {arrival && <Button size="sm" onClick={() => updateStay(stay, 'in_house')}><Icon name="DoorOpen" size={14} /> Check in</Button>}
+          {!arrival && <Button size="sm" variant="secondary" onClick={() => updateStay(stay, 'checked_out')}>Check out</Button>}
+        </td>
+      </tr>
+    );
+  };
 
   return (
     <div>
       <PageHeader
         title="Front desk"
-        subtitle={formatToday()}
-        actions={
-          <Button variant="secondary" onClick={() => setShowWalkIn(!showWalkIn)}>
-            {showWalkIn ? 'Cancel walk-in' : 'Walk-in guest'}
-          </Button>
-        }
+        subtitle="A clear view of today’s arrivals, departures, and guest requests."
+        actions={<Button onClick={() => setShowWalkIn((open) => !open)}><Icon name="Plus" size={16} /> {showWalkIn ? 'Close walk-in' : 'Walk-in guest'}</Button>}
       />
+      {error && <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">{error}</p>}
 
-      {error && (
-        <p className="text-sm text-terracotta mb-4">{error}</p>
-      )}
-
-      {stats && (
-        <div className="panel flex flex-wrap mb-6 overflow-hidden">
-          <div className="stat-strip-item">
-            <span className="stat-strip-value">{stats.todayCheckIns}</span>
-            <span className="stat-strip-label">Arrivals today</span>
-          </div>
-          <div className="stat-strip-item">
-            <span className="stat-strip-value">{stats.todayCheckOuts}</span>
-            <span className="stat-strip-label">Departures today</span>
-          </div>
-          <div className="stat-strip-item">
-            <span className="stat-strip-value">{stats.occupiedRooms}</span>
-            <span className="stat-strip-label">In house</span>
-          </div>
-          <div className="stat-strip-item">
-            <span className="stat-strip-value">{stats.availableRooms}</span>
-            <span className="stat-strip-label">Rooms free</span>
-          </div>
-        </div>
-      )}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard label="Arrivals today" value={arrivals.length} note="Guests expected today" icon="DoorOpen" tone="blue" />
+        <MetricCard label="Departures due" value={departures.length} note="Ready for checkout" icon="ArrowDownRight" tone="sand" />
+        <MetricCard label="Guests in house" value={data.reservations.filter((stay) => stay.status === 'in_house').length} note={`${data.rooms.filter((room) => room.status === 'available').length} rooms ready`} icon="UsersRound" />
+        <MetricCard label="Requests to follow up" value={data.roomTasks.filter((task) => task.priority === 'Urgent' && task.status !== 'Complete').length} note="Housekeeping & guest services" icon="MessageSquareText" tone="rose" />
+      </div>
 
       {showWalkIn && (
-        <div className="panel mb-6">
-          <div className="panel-header">
-            <h2 className="text-sm font-medium text-ink">New walk-in</h2>
+        <form onSubmit={createWalkIn} className="panel mt-5">
+          <div className="panel-header"><div><h2 className="text-base font-semibold">Register a walk-in stay</h2><p className="text-xs text-slate-500">Creates a local guest profile and confirmed reservation.</p></div><Icon name="UserRound" className="text-emerald-800" /></div>
+          <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+            <Input label="First name" value={form.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} required />
+            <Input label="Last name" value={form.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} required />
+            <Input label="Email (optional)" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+            <Input label="Phone (optional)" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+            <div><label className="field-label" htmlFor="walkin-room">Available room</label><select className="select-field" id="walkin-room" value={form.roomId} onChange={(event) => setForm({ ...form, roomId: event.target.value })} required><option value="">Select a room</option>{data.rooms.filter((room) => room.status === 'available').map((room) => <option key={room.id} value={room.id}>{room.roomNumber} · {room.roomType} · ${room.rate}/night</option>)}</select></div>
+            <Input label="Check-out date" type="date" min={today()} value={form.checkOut} onChange={(event) => setForm({ ...form, checkOut: event.target.value })} required />
+            <div className="sm:col-span-2 lg:col-span-3"><Button type="submit" disabled={saving || !form.roomId}>{saving ? 'Saving stay…' : 'Create walk-in reservation'}</Button></div>
           </div>
-          <form onSubmit={handleWalkIn} className="panel-body grid sm:grid-cols-2 gap-4">
-            <Input
-              label="First name"
-              value={walkInForm.firstName}
-              onChange={(e) => setWalkInForm({ ...walkInForm, firstName: e.target.value })}
-              required
-            />
-            <Input
-              label="Last name"
-              value={walkInForm.lastName}
-              onChange={(e) => setWalkInForm({ ...walkInForm, lastName: e.target.value })}
-              required
-            />
-            <Input
-              label="Email"
-              type="email"
-              value={walkInForm.email}
-              onChange={(e) => setWalkInForm({ ...walkInForm, email: e.target.value })}
-            />
-            <Input
-              label="Phone"
-              value={walkInForm.phoneNumber}
-              onChange={(e) => setWalkInForm({ ...walkInForm, phoneNumber: e.target.value })}
-            />
-            <div>
-              <label className="block text-sm text-ink-muted mb-1">Room type</label>
-              <select
-                className="w-full px-3 py-2 text-sm bg-white border border-cream-300 rounded-md"
-                value={walkInForm.roomType}
-                onChange={(e) => setWalkInForm({ ...walkInForm, roomType: e.target.value })}
-              >
-                <option value="standard">Standard</option>
-                <option value="deluxe">Deluxe</option>
-                <option value="suite">Suite</option>
-                <option value="presidential">Presidential</option>
-              </select>
-            </div>
-            <Input
-              label="Check-out date"
-              type="date"
-              value={walkInForm.checkOutDate}
-              onChange={(e) => setWalkInForm({ ...walkInForm, checkOutDate: e.target.value })}
-              required
-            />
-            {actionError && showWalkIn && (
-              <p className="sm:col-span-2 text-xs text-terracotta">{actionError}</p>
-            )}
-            <div className="sm:col-span-2">
-              <Button type="submit" disabled={actionLoading}>
-                {actionLoading ? 'Processing…' : 'Register walk-in'}
-              </Button>
-            </div>
-          </form>
-        </div>
+        </form>
       )}
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="panel">
-            <div className="panel-header">
-              <h2 className="text-sm font-medium text-ink">Today&apos;s arrivals</h2>
-              <span className="text-xs text-ink-faint">{arrivals.length} expected</span>
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.4fr_.8fr]">
+        <div className="space-y-5">
+          <section className="panel overflow-hidden">
+            <div className="panel-header"><div className="flex items-center gap-3"><span className="metric-icon bg-sky-50 text-sky-800"><Icon name="ArrowDownRight" /></span><div><h2 className="text-base font-semibold">Today’s arrivals</h2><p className="text-xs text-slate-500">{arrivals.length} guest{arrivals.length === 1 ? '' : 's'} expected</p></div></div><Link to="/reservations" className="text-xs font-semibold text-emerald-800">All stays →</Link></div>
+            <div className="overflow-x-auto"><table className="data-table"><thead><tr><th>Guest</th><th>Room</th><th>Schedule</th><th>Status</th><th /></tr></thead><tbody>{arrivals.map((stay) => renderStay(stay, true))}</tbody></table>
+              {!arrivals.length && <div className="px-5 py-10 text-center"><p className="text-sm font-medium text-slate-700">No arrivals for today</p><p className="mt-1 text-xs text-slate-500">New bookings and walk-ins will appear here.</p></div>}
             </div>
-            <div className="panel-body p-0">
-              {loading ? (
-                <p className="text-sm text-ink-muted py-8 text-center">Loading arrivals…</p>
-              ) : (
-                <DataTable
-                  columns={reservationColumns}
-                  rows={arrivals}
-                  selectedId={selected?.id}
-                  onRowClick={setSelected}
-                  emptyMessage="No arrivals scheduled for today."
-                />
-              )}
+          </section>
+          <section className="panel overflow-hidden">
+            <div className="panel-header"><div className="flex items-center gap-3"><span className="metric-icon bg-amber-50 text-amber-800"><Icon name="LogOut" /></span><div><h2 className="text-base font-semibold">Departures & checkout</h2><p className="text-xs text-slate-500">{departures.length} room{departures.length === 1 ? '' : 's'} due to turn</p></div></div><Link to="/housekeeping" className="text-xs font-semibold text-emerald-800">Room readiness →</Link></div>
+            <div className="overflow-x-auto"><table className="data-table"><thead><tr><th>Guest</th><th>Room</th><th>Schedule</th><th>Status</th><th /></tr></thead><tbody>{departures.map((stay) => renderStay(stay, false))}</tbody></table>
+              {!departures.length && <div className="px-5 py-10 text-center"><p className="text-sm font-medium text-slate-700">No departures due</p><p className="mt-1 text-xs text-slate-500">Today’s checkouts will appear here.</p></div>}
             </div>
-          </div>
-
-          <div className="panel">
-            <div className="panel-header">
-              <h2 className="text-sm font-medium text-ink">Due checkout today</h2>
-              <span className="text-xs text-ink-faint">{departures.length} guests</span>
-            </div>
-            <div className="panel-body p-0">
-              <DataTable
-                columns={reservationColumns}
-                rows={departures}
-                selectedId={selected?.id}
-                onRowClick={setSelected}
-                emptyMessage="No departures scheduled for today."
-              />
-            </div>
-          </div>
-
-          <div className="panel">
-            <div className="panel-header">
-              <h2 className="text-sm font-medium text-ink">Guest lookup</h2>
-            </div>
-            <div className="panel-body">
-              <form onSubmit={handleSearch} className="flex gap-2 mb-4">
-                <Input
-                  className="flex-1"
-                  placeholder="Last name, phone, or email"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                <Button type="submit" variant="secondary" disabled={searching || searchQuery.length < 2}>
-                  Search
-                </Button>
-              </form>
-              {searchResults.length === 0 && searchQuery.length >= 2 && !searching ? (
-                <p className="text-sm text-ink-muted">
-                  No guests match that search. Try phone number or last name.
-                </p>
-              ) : (
-                <ul className="divide-y divide-cream-100">
-                  {searchResults.map((g) => (
-                    <li key={g.id} className="py-2 flex justify-between text-sm">
-                      <span>{guestName(g)}</span>
-                      <span className="text-ink-faint">{g.phoneNumber || g.email}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
+          </section>
         </div>
 
-        <div className="panel h-fit sticky top-6">
-          <div className="panel-header">
-            <h2 className="text-sm font-medium text-ink">Selected reservation</h2>
-          </div>
-          <div className="panel-body">
-            {!selected ? (
-              <p className="text-sm text-ink-muted">
-                Select an arrival or departure from the list to check in or out.
-              </p>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <p className="font-serif text-lg">{guestName(selected.guest)}</p>
-                  {selected.room && (
-                    <p className="text-sm text-ink-muted mt-1">
-                      Room {selected.room.roomNumber} · {selected.room.roomType}
-                    </p>
-                  )}
-                  <div className="mt-2">
-                    <Badge status={selected.status} />
-                  </div>
-                </div>
-
-                {actionError && (
-                  <p className="text-xs text-terracotta">{actionError}</p>
-                )}
-
-                <div className="flex flex-col gap-2">
-                  {selected.status === 'confirmed' && (
-                    <Button onClick={handleCheckIn} disabled={actionLoading}>
-                      {actionLoading ? 'Working…' : 'Complete check-in'}
-                    </Button>
-                  )}
-                  {selected.status === 'checked_in' && (
-                    <Button onClick={handleCheckOut} disabled={actionLoading}>
-                      {actionLoading ? 'Working…' : 'Complete check-out'}
-                    </Button>
-                  )}
-                  <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
-                    Clear selection
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <aside className="space-y-5">
+          <section className="panel">
+            <div className="panel-header"><div><h2 className="text-base font-semibold">Guest lookup</h2><p className="text-xs text-slate-500">Find a guest by name or contact</p></div><Icon name="Search" className="text-slate-400" /></div>
+            <div className="p-5">
+              <Input aria-label="Search guest profiles" placeholder="Name, email, or phone…" value={query} onChange={(event) => setQuery(event.target.value)} />
+              {query && <div className="mt-3 divide-y divide-slate-100">{searchResults.map((guest) => <Link key={guest.id} to="/guests" className="flex items-center gap-3 py-3"><span className="avatar">{guest.firstName[0]}{guest.lastName[0]}</span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-slate-800">{name(guest)}</span><span className="block truncate text-[11px] text-slate-500">{guest.phone} · {guest.email}</span></span><Icon name="ChevronRight" size={15} className="text-slate-400" /></Link>)}
+                {!searchResults.length && <p className="py-3 text-xs text-slate-500">No matching guest profiles.</p>}
+              </div>}
+              {!query && <p className="mt-3 text-xs leading-5 text-slate-500">Search across {data.guests.length} saved profiles, or <Link to="/guests" className="font-semibold text-emerald-800">open the guest book</Link>.</p>}
+            </div>
+          </section>
+          <section className="rounded-2xl bg-emerald-950 p-5 text-white">
+            <div className="flex items-center gap-2 text-emerald-200"><Icon name="Sparkles" size={16} /><span className="text-xs font-semibold">Room readiness</span></div>
+            <p className="mt-3 font-serif text-3xl">{data.rooms.filter((room) => room.status === 'available').length} <span className="font-sans text-sm font-normal text-white/65">ready to welcome</span></p>
+            <p className="mt-1 text-xs text-white/60">{data.roomTasks.filter((task) => task.status !== 'Complete').length} service tasks remain in the queue.</p>
+            <Link to="/rooms" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-emerald-200">View floor plan <Icon name="ArrowRight" size={14} /></Link>
+          </section>
+        </aside>
       </div>
     </div>
   );

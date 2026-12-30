@@ -8,19 +8,19 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700';
 
   const variants = {
-    primary: 'bg-olive text-white hover:bg-olive-dark',
-    secondary: 'bg-white text-ink border border-cream-300 hover:bg-cream-50',
-    danger: 'bg-terracotta text-white hover:bg-terracotta-light',
-    ghost: 'text-ink-muted hover:text-ink hover:bg-cream-100'
+    primary: 'bg-emerald-800 text-white hover:bg-emerald-900 shadow-sm',
+    secondary: 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-sm',
+    danger: 'bg-rose-700 text-white hover:bg-rose-800',
+    ghost: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
   };
 
   const sizes = {
-    sm: 'text-xs px-2.5 py-1.5 rounded',
-    md: 'text-sm px-4 py-2 rounded-md',
-    lg: 'text-sm px-5 py-2.5 rounded-md'
+    sm: 'text-xs px-3 py-2 rounded-lg',
+    md: 'text-sm px-4 py-2.5 rounded-lg',
+    lg: 'text-sm px-5 py-3 rounded-lg'
   };
 
   return (

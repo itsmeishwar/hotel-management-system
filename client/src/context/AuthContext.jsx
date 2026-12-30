@@ -1,98 +1,49 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { authApi, getToken, setToken, clearToken, setUnauthorizedHandler } from '../lib/api';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { canAccessRole, SESSION_KEY } from '../lib/localStore';
+import { useHotelData } from './HotelDataContext';
 
 const AuthContext = createContext(null);
 
-function hasPermission(user, permission) {
-  if (!user) return false;
-  if (user.role === 'admin') return true;
-
-  const perms = user.permissions || {};
-  if (perms.all) return true;
-
-  if (perms[permission] === true) return true;
-
-  const [resource, action] = permission.split('.');
-  if (resource && action && perms[resource]) {
-    return perms[resource].includes(action) || perms[resource].includes('all');
-  }
-
-  return false;
-}
-
-function canAccessNav(user, navItem) {
-  if (!user) return false;
-  if (user.role === 'admin') return true;
-  if (navItem.roles?.includes(user.role)) return true;
-  if (navItem.permission && hasPermission(user, navItem.permission)) return true;
-  return false;
-}
-
 export function AuthProvider({ children }) {
+  const { data, loading: dataLoading } = useHotelData();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const logout = useCallback(async () => {
-    try {
-      if (getToken()) await authApi.logout();
-    } catch {
-      // ignore logout errors
-    } finally {
-      clearToken();
-      setUser(null);
-    }
-  }, []);
-
-  const loadProfile = useCallback(async () => {
-    const token = getToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const res = await authApi.profile();
-      setUser(res.data);
-    } catch {
-      clearToken();
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    setUnauthorizedHandler(() => {
-      setUser(null);
-    });
-    loadProfile();
-  }, [loadProfile]);
+    if (dataLoading) return;
+    const staffId = window.localStorage.getItem(SESSION_KEY);
+    const member = data?.staff.find((item) => item.id === staffId && item.active);
+    setUser(member || null);
+    if (!member) window.localStorage.removeItem(SESSION_KEY);
+    setLoading(false);
+  }, [data, dataLoading]);
 
-  const login = async (email, password) => {
-    const res = await authApi.login(email, password);
-    setToken(res.data.token);
-    setUser(res.data.user);
-    return res.data.user;
-  };
+  const login = useCallback((email, password) => {
+    if (!data) throw new Error('Demo data is not ready.');
+    if (password !== 'admin123') throw new Error('Use the demo password shown on this sign-in page.');
+    const member = data.staff.find((item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.active);
+    if (!member) throw new Error('No active demo role matches that email. Choose a role below.');
+    window.localStorage.setItem(SESSION_KEY, member.id);
+    setUser(member);
+    return member;
+  }, [data]);
+
+  const logout = useCallback(() => {
+    window.localStorage.removeItem(SESSION_KEY);
+    setUser(null);
+  }, []);
+
+  const canAccess = useCallback((module) => canAccessRole(user?.role, module), [user]);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        login,
-        logout,
-        hasPermission: (p) => hasPermission(user, p),
-        canAccessNav: (item) => canAccessNav(user, item)
-      }}
-    >
+    <AuthContext.Provider value={{ user, loading: loading || dataLoading, login, logout, canAccess }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  return context;
 }
