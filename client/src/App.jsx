@@ -8,6 +8,7 @@ import Reservations from './pages/Reservations';
 import Housekeeping from './pages/Housekeeping';
 import Billing from './pages/Billing';
 import Reports from './pages/Reports';
+import Guests from './pages/Guests';
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -26,6 +27,8 @@ function DefaultRedirect() {
   const { canAccessNav } = useAuth();
   const routes = [
     { to: '/front-desk', item: { permission: 'checkin', roles: ['front_desk'] } },
+    { to: '/guests', item: { permission: 'guests.read', roles: ['front_desk'] } },
+    { to: '/reservations', item: { permission: 'reservations.read', roles: ['front_desk'] } },
     { to: '/housekeeping', item: { permission: 'housekeeping.read', roles: ['housekeeping'] } },
     { to: '/reports', item: { roles: ['management', 'front_desk'] } },
     { to: '/rooms', item: { permission: 'rooms.read', roles: ['housekeeping'] } }
@@ -53,6 +56,7 @@ export default function App() {
           >
             <Route index element={<DefaultRedirect />} />
             <Route path="front-desk" element={<FrontDesk />} />
+            <Route path="guests" element={<Guests />} />
             <Route path="rooms" element={<Rooms />} />
             <Route path="reservations" element={<Reservations />} />
             <Route path="housekeeping" element={<Housekeeping />} />

@@ -5,20 +5,20 @@ export default {
     extend: {
       colors: {
         cream: {
-          50: '#FDFCFA',
-          100: '#F7F5F2',
-          200: '#EDE9E3',
-          300: '#DDD6CC'
+          50: '#FFFFFF',
+          100: '#F7F8FA',
+          200: '#E7EAF0',
+          300: '#D8DEE8'
         },
         ink: {
-          DEFAULT: '#1C1917',
-          muted: '#57534E',
-          faint: '#A8A29E'
+          DEFAULT: '#1F2937',
+          muted: '#667085',
+          faint: '#98A2B3'
         },
         olive: {
-          DEFAULT: '#4A5D4E',
-          light: '#6B7F6F',
-          dark: '#354239'
+          DEFAULT: '#2F5D50',
+          light: '#3F7465',
+          dark: '#24483E'
         },
         terracotta: {
           DEFAULT: '#B85C38',

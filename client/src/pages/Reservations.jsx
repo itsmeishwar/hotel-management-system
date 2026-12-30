@@ -106,6 +106,20 @@ export default function Reservations() {
     }
   };
 
+  const handleCancel = async (reservation) => {
+    if (!window.confirm(`Cancel reservation ${reservation.confirmationNumber}?`)) return;
+    setSaving(true);
+    setError('');
+    try {
+      await reservationsApi.cancel(reservation.id, 'Cancelled by front desk');
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const columns = [
     {
       key: 'confirmationNumber',
@@ -140,6 +154,23 @@ export default function Reservations() {
       render: (row) => (
         <span className="capitalize text-ink-muted">{row.bookingSource?.replace(/_/g, ' ')}</span>
       )
+    },
+    {
+      key: 'actions',
+      label: '',
+      render: (row) => !['checked_out', 'cancelled'].includes(row.status) ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={saving}
+          onClick={(event) => {
+            event.stopPropagation();
+            handleCancel(row);
+          }}
+        >
+          Cancel
+        </Button>
+      ) : null
     }
   ];
 

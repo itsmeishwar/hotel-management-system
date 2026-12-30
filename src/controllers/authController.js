@@ -44,14 +44,14 @@ class AuthController {
       // Generate JWT token
       const token = jwt.sign(
         { id: user.id, email: user.email, role: user.role },
-        process.env.JWT_SECRET,
+        process.env.JWT_SECRET || 'development-only-jwt-secret-change-me',
         { expiresIn: process.env.JWT_EXPIRES_IN }
       );
       
       // Generate refresh token
       const refreshToken = jwt.sign(
         { id: user.id },
-        process.env.JWT_SECRET,
+        process.env.JWT_SECRET || 'development-only-jwt-secret-change-me',
         { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN }
       );
       
@@ -110,14 +110,14 @@ class AuthController {
       // Generate JWT token
       const token = jwt.sign(
         { id: user.id, email: user.email, role: user.role },
-        process.env.JWT_SECRET,
+        process.env.JWT_SECRET || 'development-only-jwt-secret-change-me',
         { expiresIn: process.env.JWT_EXPIRES_IN }
       );
       
       // Generate refresh token
       const refreshToken = jwt.sign(
         { id: user.id },
-        process.env.JWT_SECRET,
+        process.env.JWT_SECRET || 'development-only-jwt-secret-change-me',
         { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN }
       );
       
@@ -266,7 +266,7 @@ class AuthController {
       }
       
       // Verify refresh token
-      const decoded = jwt.verify(refreshToken, process.env.JWT_SECRET);
+      const decoded = jwt.verify(refreshToken, process.env.JWT_SECRET || 'development-only-jwt-secret-change-me');
       
       // Find user
       const user = await User.findByPk(decoded.id);
@@ -281,7 +281,7 @@ class AuthController {
       // Generate new access token
       const newToken = jwt.sign(
         { id: user.id, email: user.email, role: user.role },
-        process.env.JWT_SECRET,
+        process.env.JWT_SECRET || 'development-only-jwt-secret-change-me',
         { expiresIn: process.env.JWT_EXPIRES_IN }
       );
       

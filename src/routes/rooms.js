@@ -1,10 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const roomController = require('../controllers/roomController');
+const reservationController = require('../controllers/reservationController');
 const { validate, schemas } = require('../middleware/validation');
 const { auth, authorize, checkPermission } = require('../middleware/auth');
 
-// All room routes require authentication
+// Public room availability alias
+router.get('/availability', reservationController.getRoomAvailability);
+
+// All room management routes require authentication
 router.use(auth);
 
 // Room management routes

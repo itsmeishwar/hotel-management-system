@@ -30,34 +30,34 @@ async function createIndexes() {
   // Performance indexes
   const indexes = [
     // Reservation indexes
-    { name: 'idx_reservations_dates', fields: ['check_in_date', 'check_out_date'] },
-    { name: 'idx_reservations_status_guest', fields: ['status', 'guest_id'] },
-    { name: 'idx_reservations_room_status', fields: ['room_id', 'status'] },
+    { table: 'reservations', name: 'idx_reservations_dates', fields: ['checkInDate', 'checkOutDate'] },
+    { table: 'reservations', name: 'idx_reservations_status_guest', fields: ['status', 'guestId'] },
+    { table: 'reservations', name: 'idx_reservations_room_status', fields: ['roomId', 'status'] },
     
     // Room indexes
-    { name: 'idx_rooms_status_type', fields: ['status', 'room_type'] },
-    { name: 'idx_rooms_floor_status', fields: ['floor', 'status'] },
+    { table: 'rooms', name: 'idx_rooms_status_type', fields: ['status', 'roomType'] },
+    { table: 'rooms', name: 'idx_rooms_floor_status', fields: ['floor', 'status'] },
     
     // Guest indexes
-    { name: 'idx_guests_name', fields: ['last_name', 'first_name'] },
-    { name: 'idx_guests_type_revenue', fields: ['guest_type', 'total_revenue'] },
+    { table: 'guests', name: 'idx_guests_name', fields: ['lastName', 'firstName'] },
+    { table: 'guests', name: 'idx_guests_type_revenue', fields: ['guestType', 'totalRevenue'] },
     
     // Billing indexes
-    { name: 'idx_billing_status_date', fields: ['status', 'issue_date'] },
-    { name: 'idx_billing_guest_status', fields: ['guest_id', 'status'] },
+    { table: 'billing', name: 'idx_billing_status_date', fields: ['status', 'issueDate'] },
+    { table: 'billing', name: 'idx_billing_guest_status', fields: ['guestId', 'status'] },
     
     // Housekeeping indexes
-    { name: 'idx_housekeeping_room_status', fields: ['room_id', 'status'] },
-    { name: 'idx_housekeeping_assignee_date', fields: ['assigned_to', 'scheduled_date'] },
+    { table: 'housekeeping', name: 'idx_housekeeping_room_status', fields: ['roomId', 'status'] },
+    { table: 'housekeeping', name: 'idx_housekeeping_assignee_date', fields: ['assignedTo', 'scheduledDate'] },
     
     // Rate indexes
-    { name: 'idx_rates_dates_type', fields: ['effective_date', 'expiry_date', 'rate_type'] },
-    { name: 'idx_rates_room_active', fields: ['room_type', 'is_active'] }
+    { table: 'rates', name: 'idx_rates_dates_type', fields: ['effectiveDate', 'expiryDate', 'rateType'] },
+    { table: 'rates', name: 'idx_rates_room_active', fields: ['roomType', 'isActive'] }
   ];
   
   for (const index of indexes) {
     try {
-      await queryInterface.addIndex(index.table || null, index.fields, {
+      await queryInterface.addIndex(index.table, index.fields, {
         name: index.name,
         unique: index.unique || false
       });

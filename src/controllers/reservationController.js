@@ -157,6 +157,7 @@ class ReservationController {
       // Add system fields
       reservationData.confirmationNumber = confirmationNumber;
       reservationData.createdBy = req.user.id;
+      reservationData.status = 'confirmed';
       
       // Create reservation
       const reservation = await Reservation.create(reservationData);
@@ -522,7 +523,7 @@ class ReservationController {
                   ]
                 }
               ],
-              status: ['confirmed', 'checked_in']
+              status: { [Op.in]: ['confirmed', 'checked_in'] }
             },
             required: false
           }
@@ -561,7 +562,7 @@ class ReservationController {
       // Active reservations (confirmed or checked_in)
       const activeReservations = await Reservation.count({
         where: {
-          status: ['confirmed', 'checked_in']
+          status: { [Op.in]: ['confirmed', 'checked_in'] }
         }
       });
       
@@ -648,7 +649,7 @@ class ReservationController {
   async checkRoomAvailability(roomId, checkInDate, checkOutDate, excludeReservationId = null) {
     const whereClause = {
       roomId,
-      status: ['confirmed', 'checked_in'],
+      status: { [Op.in]: ['confirmed', 'checked_in'] },
       [Op.or]: [
         {
           [Op.and]: [

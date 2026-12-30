@@ -10,7 +10,7 @@ coverage/
 # Production & Build (TypeScript)
 dist/
 build/
-lib/
+/lib/
 tsconfig.tsbuildinfo
 
 # Environment Variables & Secrets

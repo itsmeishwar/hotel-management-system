@@ -1,10 +1,10 @@
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
-const isSqlite = process.env.DB_DIALECT === 'sqlite';
+const isSqlite = (process.env.DB_DIALECT || 'sqlite') === 'sqlite';
 
 const sequelize = new Sequelize({
-  dialect: process.env.DB_DIALECT || 'postgres',
+  dialect: process.env.DB_DIALECT || 'sqlite',
   storage: isSqlite ? (process.env.DB_STORAGE || './database.sqlite') : undefined,
   host: isSqlite ? undefined : (process.env.DB_HOST || 'localhost'),
   port: isSqlite ? undefined : (process.env.DB_PORT || 5432),

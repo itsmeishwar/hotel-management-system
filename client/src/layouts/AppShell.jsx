@@ -17,6 +17,12 @@ const NAV_ITEMS = [
     roles: ['housekeeping', 'management']
   },
   {
+    to: '/guests',
+    label: 'Guests',
+    permission: 'guests.read',
+    roles: ['front_desk']
+  },
+  {
     to: '/reservations',
     label: 'Reservations',
     permission: 'reservations.read',
@@ -41,6 +47,16 @@ const NAV_ITEMS = [
   }
 ];
 
+const icons = {
+  '/front-desk': '▦',
+  '/rooms': '▤',
+  '/guests': '◎',
+  '/reservations': '◫',
+  '/housekeeping': '◇',
+  '/billing': '▱',
+  '/reports': '▥'
+};
+
 function NavItem({ item }) {
   const { canAccessNav } = useAuth();
   if (!canAccessNav(item)) return null;
@@ -49,13 +65,14 @@ function NavItem({ item }) {
     <NavLink
       to={item.to}
       className={({ isActive }) =>
-        `block px-3 py-2 text-sm rounded-md transition-colors ${
+        `flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors ${
           isActive
-            ? 'bg-olive/10 text-olive-dark font-medium'
-            : 'text-ink-muted hover:text-ink hover:bg-cream-100'
+            ? 'bg-emerald-50 text-emerald-800 font-semibold shadow-sm'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
         }`
       }
     >
+      <span className="w-5 text-center text-base opacity-70">{icons[item.to]}</span>
       {item.label}
     </NavLink>
   );
@@ -85,29 +102,42 @@ export default function AppShell() {
   const staffName = [user.firstName, user.lastName].filter(Boolean).join(' ');
 
   return (
-    <div className="min-h-screen flex bg-cream-100">
-      <aside className="w-52 shrink-0 bg-white border-r border-cream-300 flex flex-col">
-        <div className="px-4 py-5 border-b border-cream-200">
-          <p className="font-serif text-lg text-ink leading-tight">{PROPERTY_NAME}</p>
-          <p className="text-xs text-ink-faint mt-0.5 capitalize">{user.role?.replace(/_/g, ' ')}</p>
+    <div className="min-h-screen flex bg-slate-50">
+      <aside className="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col">
+        <div className="px-5 py-5 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-serif text-lg">G</div>
+            <div>
+              <p className="font-serif text-[17px] font-semibold text-slate-900 leading-tight">{PROPERTY_NAME}</p>
+              <p className="text-[11px] text-slate-500 mt-0.5 capitalize">{user.role?.replace(/_/g, ' ')}</p>
+            </div>
+          </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-0.5">
+        <nav className="flex-1 p-4 space-y-1">
           {NAV_ITEMS.map((item) => (
             <NavItem key={item.to} item={item} />
           ))}
         </nav>
 
-        <div className="p-3 border-t border-cream-200">
-          <p className="text-xs text-ink-muted px-3 mb-2 truncate">{staffName}</p>
-          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleLogout}>
+        <div className="p-4 border-t border-slate-100">
+          <div className="flex items-center gap-3 px-2 py-2 mb-2">
+            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-semibold text-slate-700">
+              {staffName.split(' ').map((part) => part[0]).join('').slice(0, 2)}
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-slate-800 truncate">{staffName}</p>
+              <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+            </div>
+          </div>
+          <Button variant="ghost" size="sm" className="w-full justify-start text-slate-600" onClick={handleLogout}>
             Sign out
           </Button>
         </div>
       </aside>
 
       <main className="flex-1 overflow-auto">
-        <div className="max-w-6xl mx-auto px-6 py-8">
+        <div className="max-w-[1180px] mx-auto px-8 py-7">
           <Outlet />
         </div>
       </main>

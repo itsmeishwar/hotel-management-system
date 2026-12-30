@@ -4,12 +4,14 @@ const reservationController = require('../controllers/reservationController');
 const { validate, schemas } = require('../middleware/validation');
 const { auth, authorize, checkPermission } = require('../middleware/auth');
 
-// All reservation routes require authentication
+// Availability is public for guest-facing integrations
+router.get('/availability', reservationController.getRoomAvailability);
+
+// All remaining reservation routes require authentication
 router.use(auth);
 
 // Reservation management routes
 router.get('/', checkPermission('reservations.read'), reservationController.getReservations);
-router.get('/availability', checkPermission('reservations.read'), reservationController.getRoomAvailability);
 router.get('/statistics', checkPermission('reservations.read'), reservationController.getReservationStatistics);
 router.get('/:id', checkPermission('reservations.read'), reservationController.getReservationById);
 router.post('/', checkPermission('reservations.write'), validate(schemas.createReservation), reservationController.createReservation);

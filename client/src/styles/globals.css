@@ -8,7 +8,7 @@
   }
 
   body {
-    @apply bg-cream-100 text-ink font-sans text-[15px] leading-relaxed;
+    @apply bg-cream-100 text-ink font-sans text-[14px] leading-relaxed;
   }
 
   h1, h2, h3 {
@@ -22,15 +22,15 @@
 
 @layer components {
   .panel {
-    @apply bg-white border border-cream-300 rounded-md shadow-subtle;
+    @apply bg-white border border-cream-200 rounded-xl shadow-subtle;
   }
 
   .panel-header {
-    @apply px-4 py-3 border-b border-cream-200 flex items-center justify-between;
+    @apply px-5 py-4 border-b border-cream-200 flex items-center justify-between;
   }
 
   .panel-body {
-    @apply p-4;
+    @apply p-5;
   }
 
   .data-table {
@@ -38,11 +38,11 @@
   }
 
   .data-table th {
-    @apply text-left text-xs font-medium text-ink-faint uppercase tracking-wide px-3 py-2 border-b border-cream-200;
+    @apply text-left text-[11px] font-semibold text-ink-faint uppercase tracking-wider px-4 py-3 border-b border-cream-200 bg-cream-50;
   }
 
   .data-table td {
-    @apply px-3 py-2.5 border-b border-cream-100 text-ink;
+    @apply px-4 py-3.5 border-b border-cream-100 text-ink;
   }
 
   .data-table tbody tr:hover {
