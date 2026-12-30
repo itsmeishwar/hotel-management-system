@@ -7,8 +7,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Icon } from '../components/ui/Icon';
 import { recordPayment, recordRefund } from '../lib/localStore';
-
-const money = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
+import { money } from '../lib/formatters';
 
 export default function Billing() {
   const { data, updateData } = useHotelData();
@@ -62,14 +61,14 @@ export default function Billing() {
       {selected && <form onSubmit={submitAction} className="panel mt-5 border-emerald-200">
         <div className="panel-header"><div><h2 className="text-sm font-semibold">{action === 'payment' ? 'Record a demo payment' : 'Record a demo refund'}</h2><p className="text-xs text-slate-500">{invoiceFor(selected)?.number} · {action === 'payment' ? 'No payment processor is connected' : 'Refund is simulated locally'}</p></div><button type="button" className="icon-button" aria-label="Close payment form" onClick={() => setSelected(null)}><Icon name="X" size={15} /></button></div>
         <div className="grid items-end gap-3 p-5 sm:grid-cols-[1fr_1fr_auto]">
-          <div><Input label={`${action === 'payment' ? 'Amount received' : 'Refund amount'} (USD)`} type="number" step="0.01" min="0.01" max={action === 'payment' ? invoiceFor(selected)?.total - invoiceFor(selected)?.paid : invoiceFor(selected)?.paid} required value={amount} onChange={(event) => setAmount(event.target.value)} /><p className="mt-1 text-[10px] text-slate-500">Balance {money(Math.max(0, invoiceFor(selected).total - invoiceFor(selected).paid))} · paid {money(invoiceFor(selected).paid)}</p></div>
+          <div><Input label={`${action === 'payment' ? 'Amount received' : 'Refund amount'} (NPR)`} type="number" step="1" min="1" max={action === 'payment' ? invoiceFor(selected)?.total - invoiceFor(selected)?.paid : invoiceFor(selected)?.paid} required value={amount} onChange={(event) => setAmount(event.target.value)} /><p className="mt-1 text-[10px] text-slate-500">Balance {money(Math.max(0, invoiceFor(selected).total - invoiceFor(selected).paid))} · paid {money(invoiceFor(selected).paid)}</p></div>
           <div><label className="field-label" htmlFor="demo-payment-method">Method</label><select id="demo-payment-method" className="select-field" disabled><option>Demo / no real charge</option></select></div>
           <Button type="submit">{action === 'payment' ? 'Save payment' : 'Save refund'}</Button>
         </div>
       </form>}
 
       <section className="panel mt-5 overflow-hidden">
-        <div className="panel-header flex-wrap"><div><h2 className="text-base font-semibold">Guest folios</h2><p className="text-xs text-slate-500">{filtered.length} invoices · USD</p></div><div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"><div className="relative sm:w-56"><Icon name="Search" size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input className="select-field py-2 pl-9 text-xs" placeholder="Invoice or guest…" value={search} onChange={(event) => setSearch(event.target.value)} /></div><select className="select-field py-2 text-xs sm:w-36" value={filter} onChange={(event) => setFilter(event.target.value)}><option>All</option>{['Open', 'Partial', 'Paid', 'Overdue', 'Refunded'].map((status) => <option key={status}>{status}</option>)}</select></div></div>
+        <div className="panel-header flex-wrap"><div><h2 className="text-base font-semibold">Guest folios</h2><p className="text-xs text-slate-500">{filtered.length} invoices · NPR</p></div><div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row"><div className="relative sm:w-56"><Icon name="Search" size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input className="select-field py-2 pl-9 text-xs" placeholder="Invoice or guest…" value={search} onChange={(event) => setSearch(event.target.value)} /></div><select className="select-field py-2 text-xs sm:w-36" value={filter} onChange={(event) => setFilter(event.target.value)}><option>All</option>{['Open', 'Partial', 'Paid', 'Overdue', 'Refunded'].map((status) => <option key={status}>{status}</option>)}</select></div></div>
         <div className="overflow-x-auto"><table className="data-table min-w-[790px]"><thead><tr><th>Folio</th><th>Guest</th><th>Issued</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>
           {filtered.map((invoice) => {
             const guest = data.guests.find((person) => person.id === invoice.guestId);

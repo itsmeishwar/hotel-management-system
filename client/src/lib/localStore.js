@@ -1,7 +1,7 @@
 import { createDemoHotel, ROLE_ACCESS } from '../data/demoHotel.js';
 
-export const STORAGE_KEY = 'grandview-hotel-demo-v1';
-export const SESSION_KEY = 'grandview-hotel-demo-session';
+export const STORAGE_KEY = 'machhapuchhre-house-demo-v2';
+export const SESSION_KEY = 'machhapuchhre-house-demo-session';
 const localDate = () => {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -15,8 +15,8 @@ export function readHotelData(storage = window.localStorage) {
     return fresh;
   }
   const parsed = JSON.parse(stored);
-  if (parsed.version !== 1 || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.guests)) {
-    throw new Error('Saved demo data is invalid or from an unsupported version. Reset demo data to continue.');
+  if (parsed.version !== 2 || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.guests)) {
+    throw new Error('The saved sample data belongs to an earlier version. Reset demo data to load the updated property workspace.');
   }
   return parsed;
 }
@@ -57,7 +57,7 @@ export function createReservation(data, input) {
   const reservation = {
     ...input,
     id,
-    confirmation: `GV-${String(Date.now()).slice(-5)}`,
+    confirmation: `MH-${String(Date.now()).slice(-5)}`,
     status: 'confirmed',
     source: input.source || 'Direct',
     adults: Number(input.adults) || 1,
@@ -107,7 +107,7 @@ export function setReservationStatus(data, id, status) {
     if (!invoices.some((invoice) => invoice.reservationId === stay.id)) {
       invoices = [{
         id: `invoice-${Date.now()}`,
-        number: `INV-${String(Date.now()).slice(-5)}`,
+        number: `MH-${String(Date.now()).slice(-5)}`,
         guestId: stay.guestId,
         reservationId: stay.id,
         issueDate: localDate(),

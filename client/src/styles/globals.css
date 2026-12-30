@@ -1,55 +1,87 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   font-family: 'DM Sans', system-ui, sans-serif;
-  color: #17211d;
-  background: #f5f7f8;
+  color: #252a25;
+  background: #f4f1e9;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --pine: #202a24;
+  --pine-soft: #2c382f;
+  --brass: #a68b55;
+  --brass-light: #d7c69d;
+  --paper: #fcfbf7;
+  --canvas: #f4f1e9;
+  --line: #e4dfd3;
 }
 
 @layer base {
   html { @apply antialiased; }
-  body { @apply m-0 bg-slate-50 text-slate-800 font-sans text-sm leading-relaxed; }
+  body { @apply m-0 bg-stone-100 text-slate-800 font-sans text-sm leading-relaxed; background: var(--canvas); }
   h1, h2, h3 { @apply font-serif tracking-tight text-slate-900; }
   button, input, select, textarea { font: inherit; }
-  :focus-visible { @apply outline outline-2 outline-offset-2 outline-emerald-700; }
-  ::selection { @apply bg-emerald-100 text-emerald-950; }
+  :focus-visible { @apply outline outline-2 outline-offset-2; outline-color: var(--brass); }
+  ::selection { background: #e9dfc7; color: #282b25; }
 }
 
 @layer components {
-  .panel { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_8px_rgba(16,24,40,0.035)]; }
-  .panel-header { @apply flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4; }
+  .panel { @apply rounded-xl border bg-white shadow-subtle; border-color: var(--line); background: var(--paper); }
+  .panel-header { @apply flex items-center justify-between gap-4 border-b px-5 py-4; border-color: #ede8dc; }
   .panel-body { @apply p-5; }
-  .sidebar { @apply fixed inset-y-0 left-0 z-30 w-64 flex-col border-r border-slate-200 bg-white; }
-  .brand-block { @apply flex items-center gap-3 border-b border-slate-100 px-5 py-5; }
-  .brand-mark { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-900 font-serif text-xl font-semibold text-white shadow-sm; }
-  .nav-link { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900; }
-  .nav-link-active { @apply bg-emerald-50 text-emerald-900 hover:bg-emerald-50 hover:text-emerald-900; }
-  .topbar { @apply sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-7 lg:px-9; }
+  .sidebar { @apply fixed inset-y-0 left-0 z-30 w-64 flex-col border-r; background: var(--pine); border-color: #3b463d; }
+  .brand-block { @apply flex items-center gap-3 border-b px-5 py-5; border-color: #39453c; }
+  .brand-mark { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-serif text-xl font-semibold shadow-sm; color: #e6d5aa; background: #29362d; border-color: #a88c52; }
+  .nav-link { @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors; color: #c0c5ba; }
+  .nav-link:hover { color: #f6f1e4; background: #2b382f; }
+  .nav-link-active, .nav-link-active:hover { color: #f0dfb5; background: #35443a; }
+  .nav-link-active::before { content: ''; position: absolute; inset-block: 8px; left: 0; width: 2px; border-radius: 2px; background: #c6aa6d; }
+  .topbar { @apply sticky top-0 z-20 flex h-[68px] items-center justify-between border-b px-4 sm:px-7 lg:px-9; border-color: var(--line); background: rgb(252 251 247 / 94%); backdrop-filter: blur(14px); }
   .metric-card { @apply p-5; }
-  .metric-icon { @apply flex h-10 w-10 items-center justify-center rounded-xl; }
-  .avatar { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-bold text-emerald-900; }
-  .account-row { @apply flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-slate-50; }
-  .icon-button { @apply relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50; }
-  .btn-primary { @apply inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-900; }
+  .metric-icon { @apply flex h-10 w-10 items-center justify-center rounded-lg; }
+  .avatar { @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold; color: #564a31; background: #eee6d4; }
+  .account-row { @apply flex items-center gap-3 rounded-lg px-2 py-2 transition-colors; }
+  .account-row:hover { background: #2b382f; }
+  .icon-button { @apply relative flex h-9 w-9 items-center justify-center rounded-lg border bg-white transition-colors; color: #545950; border-color: var(--line); }
+  .icon-button:hover { background: #f4f0e5; color: #3f382b; }
+  .btn-primary { @apply inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors; background: #655536; }
+  .btn-primary:hover { background: #4c422f; }
   .data-table { @apply w-full text-left text-sm; }
-  .data-table th { @apply whitespace-nowrap bg-slate-50 px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500; }
-  .data-table td { @apply border-t border-slate-100 px-4 py-3.5 align-middle text-slate-700; }
-  .data-table tbody tr { @apply transition-colors hover:bg-slate-50/80; }
+  .data-table th { @apply whitespace-nowrap px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em]; color: #77766c; background: #f5f2ea; }
+  .data-table td { @apply border-t px-4 py-3.5 align-middle text-slate-700; border-color: #eee9df; }
+  .data-table tbody tr { @apply transition-colors; }
+  .data-table tbody tr:hover { background: #f9f7f1; }
   .data-table tbody tr:last-child td { @apply border-b-0; }
-  .room-tile { @apply flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center transition-all hover:-translate-y-0.5 hover:shadow-md; }
-  .field-label { @apply mb-1.5 block text-xs font-semibold text-slate-600; }
-  .select-field { @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/10; }
-  .subtle-divider { @apply border-t border-slate-100; }
+  .room-tile { @apply flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-lg border p-2 text-center transition-all hover:-translate-y-0.5 hover:shadow-md; }
+  .field-label { @apply mb-1.5 block text-xs font-semibold; color: #5f6059; }
+  .select-field { @apply w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2; border-color: #ddd8cb; }
+  .select-field:focus { border-color: var(--brass); --tw-ring-color: rgb(166 139 85 / 18%); }
+  .subtle-divider { border-color: #e9e4d8; }
 }
 
-.scrollbar-thin { scrollbar-width: thin; scrollbar-color: #cbd5d1 transparent; }
+.page-header { position: relative; }
+.page-header::before { content: 'MACHHAPUCHHRE HOUSE  /  OPERATIONS'; display: block; margin-bottom: .45rem; color: #947a4b; font-size: 9px; font-weight: 700; letter-spacing: .18em; }
+.brand-block .text-slate-900 { color: #f1eee5; }
+.sidebar .text-slate-500 { color: #a8afa5; }
+.sidebar .text-slate-800 { color: #ece9df; }
+.sidebar .text-slate-400 { color: #a8afa5; }
+.sidebar .border-t { border-color: #39453c; }
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: #a79a7b transparent; }
+
+.login-landscape-shade { background: linear-gradient(180deg, rgb(20 30 25 / 23%), rgb(20 30 25 / 18%) 35%, rgb(20 30 25 / 83%)); }
+.login-kicker, .login-overline { color: #d7c69d; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.login-place { border: 1px solid rgb(235 224 194 / 42%); border-radius: 999px; padding: 6px 10px; }
+.login-form-side { background: #fcfbf7; }
+.brand-mark-light { color: #f0e3c2; background: rgb(26 39 31 / 74%); }
+.role-card { border-color: #e5dfd1; background: #fffefa; }
+.role-card:hover { border-color: #b6a170; background: #f7f3e8; transform: translateY(-1px); box-shadow: 0 5px 16px rgb(52 46 34 / 8%); }
+.role-card-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid #e6ddc8; border-radius: 9px; color: #7d693f; background: #f6f2e7; }
+.role-card-arrow { color: #a99a78; }
+.mobile-nav-panel { background: var(--pine); }
+
 @media (max-width: 640px) {
   .panel-header { @apply px-4 py-3.5; }
   .panel-body { @apply p-4; }
+  .page-header::before { font-size: 8px; }
 }

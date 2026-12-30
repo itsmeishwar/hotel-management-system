@@ -18,11 +18,10 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, [data, dataLoading]);
 
-  const login = useCallback((email, password) => {
+  const login = useCallback((email) => {
     if (!data) throw new Error('Demo data is not ready.');
-    if (password !== 'admin123') throw new Error('Use the demo password shown on this sign-in page.');
     const member = data.staff.find((item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.active);
-    if (!member) throw new Error('No active demo role matches that email. Choose a role below.');
+    if (!member) throw new Error('That staff workspace is not available. Choose an active role below.');
     window.localStorage.setItem(SESSION_KEY, member.id);
     setUser(member);
     return member;

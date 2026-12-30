@@ -15,6 +15,7 @@ import {
   updateDiningOrder,
   writeHotelData
 } from './localStore.js';
+import { money } from './formatters.js';
 
 test('sample stays and room inventory start in matching states', () => {
   const data = createDemoHotel();
@@ -80,11 +81,16 @@ test('dining tickets update their table and release it when paid', () => {
 });
 
 test('role access is limited to the configured demo modules', () => {
+  assert.deepEqual(Object.keys(ROLE_ACCESS), ['manager', 'front_desk', 'housekeeping', 'maintenance', 'finance', 'restaurant_staff']);
   for (const [role, modules] of Object.entries(ROLE_ACCESS)) {
     for (const module of modules) assert.equal(canAccessRole(role, module), true);
   }
   assert.equal(canAccessRole('restaurant_staff', 'finance'), false);
   assert.equal(canAccessRole('unknown', 'overview'), false);
+});
+
+test('hotel prices format in Nepali rupees', () => {
+  assert.match(money(28000), /NPR/);
 });
 
 test('local data persists through the supplied storage and reset restores seed data', () => {
@@ -98,5 +104,5 @@ test('local data persists through the supplied storage and reset restores seed d
   writeHotelData(changed, storage);
   assert.equal(readHotelData(storage).property.name, 'Changed name');
   assert.equal(entries.has(STORAGE_KEY), true);
-  assert.equal(resetHotelData(storage).property.name, 'Grandview Hotel');
+  assert.equal(resetHotelData(storage).property.name, 'Machhapuchhre House');
 });

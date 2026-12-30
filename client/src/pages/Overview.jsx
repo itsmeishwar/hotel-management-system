@@ -7,8 +7,8 @@ import { MetricCard } from '../components/ui/MetricCard';
 import { Badge } from '../components/ui/Badge';
 import { PhotoImage } from '../components/ui/PhotoImage';
 import { Icon } from '../components/ui/Icon';
+import { money } from '../lib/formatters';
 
-const money = (value) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value || 0);
 const localDate = () => {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -41,14 +41,13 @@ export default function Overview() {
       <PageHeader title={`Good morning, ${user.firstName}`} subtitle={`${today} · ${data.property.name}`} />
       <section className="relative mb-6 overflow-hidden rounded-2xl bg-emerald-950">
         <PhotoImage
-          src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=85"
-          alt="Quiet, sunlit hotel guest room"
-          credit
+          src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=90"
+          alt="Himalayan peaks in soft morning light"
           className="absolute inset-0 h-full w-full opacity-55"
         />
         <div className="relative max-w-2xl px-6 py-8 sm:px-9 sm:py-10">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-100">Today at Grandview</p>
-          <h2 className="mt-3 max-w-lg font-serif text-3xl font-medium leading-tight text-white sm:text-4xl">Make room for a remarkable stay.</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-100">{data.property.name} · Pokhara</p>
+          <h2 className="mt-3 max-w-lg font-serif text-3xl font-medium leading-tight text-white sm:text-4xl">A stay shaped by the mountains.</h2>
           <p className="mt-3 max-w-lg text-sm leading-6 text-white/80">Your team has {stats.arrivals} arrival{stats.arrivals === 1 ? '' : 's'} expected today, {stats.openTasks} rooms in the service queue, and {stats.openOrders} dining tickets in progress.</p>
           <div className="mt-6 flex flex-wrap gap-2">
             {canAccess('frontdesk') && <Link className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-50" to="/front-desk">Open front desk <Icon name="ArrowRight" size={14} /></Link>}
@@ -107,12 +106,12 @@ export default function Overview() {
 
       <section className="mt-6 grid gap-4 md:grid-cols-3">
         {[
-          { title: 'Rooms & readiness', label: `${stats.available} available`, image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=80', to: '/rooms', module: 'rooms', icon: 'BedDouble' },
+          { title: 'Rooms & readiness', label: `${stats.available} available`, image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80', to: '/rooms', module: 'rooms', icon: 'BedDouble' },
           { title: 'A table worth sharing', label: `${data.tables.filter((table) => table.status === 'Available').length} tables ready`, image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80', to: '/dining', module: 'dining', icon: 'UtensilsCrossed' },
           { title: 'Guest relationships', label: `${data.guests.length} guest profiles`, image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80', to: '/guests', module: 'guests', icon: 'UsersRound' }
         ].filter((card) => canAccess(card.module)).map((card) => (
           <Link to={card.to} key={card.title} className="group panel overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md">
-            <PhotoImage src={card.image} alt={card.title} credit className="h-28 w-full" />
+            <PhotoImage src={card.image} alt={card.title} className="h-28 w-full" />
             <div className="flex items-center justify-between p-4">
               <div><p className="text-sm font-semibold text-slate-800">{card.title}</p><p className="mt-1 text-xs text-slate-500">{card.label}</p></div>
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Icon name={card.icon} size={17} /></span>

@@ -6,13 +6,13 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
 import { createReservation, setReservationStatus } from '../lib/localStore';
+import { money } from '../lib/formatters';
 
 const dateToday = () => {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
 const formatDate = (value) => value ? new Date(`${value}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
-const formatMoney = (value) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value || 0);
 
 export default function Reservations() {
   const { data, updateData } = useHotelData();
@@ -76,11 +76,11 @@ export default function Reservations() {
           <div className="panel-header"><div><h2 className="text-base font-semibold">Create a reservation</h2><p className="text-xs text-slate-500">Choose the guest, room, and stay dates.</p></div><Icon name="CalendarDays" className="text-emerald-800" /></div>
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
             <div><label htmlFor="reservation-guest" className="field-label">Guest</label><select required id="reservation-guest" className="select-field" value={form.guestId} onChange={(event) => setForm({ ...form, guestId: event.target.value })}><option value="">Select a guest</option>{data.guests.map((guest) => <option key={guest.id} value={guest.id}>{guest.firstName} {guest.lastName}</option>)}</select></div>
-            <div><label htmlFor="reservation-room" className="field-label">Room</label><select required id="reservation-room" className="select-field" value={form.roomId} onChange={(event) => setForm({ ...form, roomId: event.target.value })}><option value="">Select a room</option>{data.rooms.filter((item) => !['maintenance', 'out_of_order'].includes(item.status)).map((item) => <option key={item.id} value={item.id}>Room {item.roomNumber} · {item.roomType} · {formatMoney(item.rate)}/night</option>)}</select></div>
+            <div><label htmlFor="reservation-room" className="field-label">Room</label><select required id="reservation-room" className="select-field" value={form.roomId} onChange={(event) => setForm({ ...form, roomId: event.target.value })}><option value="">Select a room</option>{data.rooms.filter((item) => !['maintenance', 'out_of_order'].includes(item.status)).map((item) => <option key={item.id} value={item.id}>Room {item.roomNumber} · {item.roomType} · {money(item.rate)}/night</option>)}</select></div>
             <div><label htmlFor="reservation-adults" className="field-label">Guests</label><select id="reservation-adults" className="select-field" value={form.adults} onChange={(event) => setForm({ ...form, adults: event.target.value })}>{[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>{count} adult{count > 1 ? 's' : ''}</option>)}</select></div>
             <div><label className="field-label" htmlFor="reservation-checkin">Check-in</label><input id="reservation-checkin" className="select-field" type="date" min={dateToday()} required value={form.checkIn} onChange={(event) => setForm({ ...form, checkIn: event.target.value })} /></div>
             <div><label className="field-label" htmlFor="reservation-checkout">Check-out</label><input id="reservation-checkout" className="select-field" type="date" min={form.checkIn || dateToday()} required value={form.checkOut} onChange={(event) => setForm({ ...form, checkOut: event.target.value })} /></div>
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3"><span className="text-xs text-slate-500">{nights} night{nights === 1 ? '' : 's'} · {room ? formatMoney(room.rate) : 'Select room'}/night</span><strong className="text-sm text-slate-900">{room ? formatMoney(room.rate * nights) : '—'}</strong></div>
+            <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3"><span className="text-xs text-slate-500">{nights} night{nights === 1 ? '' : 's'} · {room ? money(room.rate) : 'Select room'}/night</span><strong className="text-sm text-slate-900">{room ? money(room.rate * nights) : '—'}</strong></div>
             <div className="flex gap-2 sm:col-span-2 lg:col-span-3"><Button type="submit" disabled={!form.guestId || !form.roomId}>Save reservation</Button><Button variant="secondary" onClick={() => setCreating(false)}>Cancel</Button></div>
           </div>
         </form>
@@ -105,7 +105,7 @@ export default function Reservations() {
                 <td><p className="font-semibold text-slate-800">{guest?.firstName} {guest?.lastName}</p><p className="mt-0.5 text-[10px] font-medium tracking-wide text-slate-400">{stay.confirmation} · {stay.source}</p></td>
                 <td><span className="font-semibold">{assignedRoom?.roomNumber || '—'}</span><span className="ml-1 text-[10px] text-slate-400">{assignedRoom?.roomType}</span></td>
                 <td className="whitespace-nowrap text-xs">{formatDate(stay.checkIn)} <span className="text-slate-400">to</span> {formatDate(stay.checkOut)}</td>
-                <td>{stay.adults || 1}</td><td className="font-semibold">{formatMoney(stay.total)}</td><td><Badge status={stay.status}>{stay.status.replace('_', ' ')}</Badge></td>
+                <td>{stay.adults || 1}</td><td className="font-semibold">{money(stay.total)}</td><td><Badge status={stay.status}>{stay.status.replace('_', ' ')}</Badge></td>
                 <td><div className="flex items-center gap-1">
                   {['arriving', 'confirmed'].includes(stay.status) && <Button size="sm" onClick={() => changeStatus(stay, 'in_house')}>Check in</Button>}
                   {stay.status === 'in_house' && <Button size="sm" variant="secondary" onClick={() => changeStatus(stay, 'checked_out')}>Check out</Button>}

@@ -7,8 +7,8 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Icon } from '../components/ui/Icon';
 import { addGuest, updateGuest } from '../lib/localStore';
+import { money } from '../lib/formatters';
 
-const currency = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount || 0);
 const emptyForm = { firstName: '', lastName: '', email: '', phone: '', company: '', type: 'New' };
 
 export default function Guests() {
@@ -47,7 +47,7 @@ export default function Guests() {
       <div className="grid gap-3 sm:grid-cols-3">
         <MetricCard label="Guest profiles" value={data.guests.length} note="Saved in this local demo" icon="UsersRound" />
         <MetricCard label="Returning guests" value={returning} note="More than one recorded stay" icon="Sparkles" tone="sand" />
-        <MetricCard label="Guest lifetime value" value={currency(lifetimeValue)} note="Based on sample stay history" icon="CircleDollarSign" tone="blue" />
+        <MetricCard label="Guest lifetime value" value={money(lifetimeValue)} note="Based on sample stay history" icon="CircleDollarSign" tone="blue" />
       </div>
 
       {showForm && (
@@ -82,7 +82,7 @@ export default function Guests() {
                 <td><div className="flex items-center gap-3"><span className="avatar">{guest.firstName[0]}{guest.lastName[0]}</span><span><span className="block font-semibold text-slate-800">{guest.firstName} {guest.lastName}</span><span className="mt-0.5 block text-[10px] text-slate-400">{guest.company || 'Independent'}</span></span></div></td>
                 <td><span className="block text-xs">{guest.email || '—'}</span><span className="mt-0.5 block text-[10px] text-slate-500">{guest.phone || '—'}</span></td>
                 <td><Badge status={guest.type}>{guest.type}</Badge></td>
-                <td>{guest.stays || 0}</td><td className="font-semibold">{currency(guest.spent)}</td><td className="text-xs text-slate-500">{guest.joined || '—'}</td>
+                <td>{guest.stays || 0}</td><td className="font-semibold">{money(guest.spent)}</td><td className="text-xs text-slate-500">{guest.joined || '—'}</td>
                 <td><button type="button" className="icon-button h-8 w-8 border-transparent" aria-label={`Edit ${guest.firstName} ${guest.lastName}`} onClick={() => openEdit(guest)}><Icon name="MoreHorizontal" size={16} /></button></td>
               </tr>
             ))}</tbody>

@@ -4,6 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
+        emerald: {
+          50: '#f8f6f0',
+          100: '#eee6d4',
+          200: '#ddd0aa',
+          300: '#c7b47e',
+          400: '#ad965d',
+          500: '#927a49',
+          600: '#77633c',
+          700: '#5d4e33',
+          800: '#403b2e',
+          900: '#2b302a',
+          950: '#1b251f'
+        },
         cream: {
           50: '#FFFFFF',
           100: '#F7F8FA',
@@ -36,11 +49,11 @@ export default {
       },
       fontFamily: {
         sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        serif: ['"Source Serif 4"', 'Georgia', 'serif']
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
       },
       boxShadow: {
-        subtle: '0 1px 2px rgba(28, 25, 23, 0.06)',
-        card: '0 1px 3px rgba(28, 25, 23, 0.08)'
+        subtle: '0 1px 2px rgba(49, 42, 30, 0.045)',
+        card: '0 3px 12px rgba(49, 42, 30, 0.055)'
       }
     }
   },

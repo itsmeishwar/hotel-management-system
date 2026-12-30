@@ -1,6 +1,6 @@
-# Grandview Hotel Operations
+# Machhapuchhre House · Hotel Operations
 
-A staff-only hotel operations demo built with React and Vite. It runs without a backend, API, database setup, account credentials, or environment variables. Sample records are stored in the browser's local storage.
+A staff-only hotel operations demo for a fictional luxury retreat in Pokhara, Nepal. It runs in the browser with sample data stored locally; no backend, API, database setup, account credentials, or environment variables are required.
 
 ## Run it
 
@@ -11,43 +11,50 @@ npm install --prefix client
 npm start
 ```
 
-Open [http://localhost:5173](http://localhost:5173). To create a production build or run the focused data tests:
+Open [http://localhost:5173](http://localhost:5173). To build the production bundle or run the local data tests:
 
 ```bash
 npm run build
 npm test
 ```
 
-## Staff roles
+## Workspaces
 
-Choose a demo role on the sign-in screen; no password is required. The role selector previews the access available to each team member. It is not real authentication or a security boundary.
+Choose a demo department on the welcome screen. Selection is immediate and does not require a password. These preview roles are not real authentication or a security boundary.
 
-- **Administrator / General manager:** all operations, reports, team, and property settings
-- **Front desk:** arrivals, reservations, guest profiles, rooms, and folios
-- **Reservations:** reservations, guests, and room availability
-- **Housekeeping:** room status and cleaning tasks
-- **Maintenance:** room status and maintenance requests
-- **Finance:** invoices, simulated payments/refunds, and reports
-- **Food & beverage manager:** dining operations, reports, and team view
-- **Restaurant staff:** dining tables, menu, and order tickets
+- **General manager:** all hotel operations, reports, team, and property settings
+- **Front desk & reservations:** arrivals, bookings, guest profiles, rooms, and guest folios
+- **Housekeeping:** room readiness and cleaning tasks
+- **Maintenance:** room status and repair requests
+- **Finance:** folios, simulated payments/refunds, and reports
+- **Restaurant service:** tables, menu, and order tickets
 
-## Modules
+## Hotel workflows
 
-- **Overview:** occupancy, arrivals, open tasks, folios, and current guest movement
-- **Front desk & reservations:** create/search stays, record check-in/out, and cancel eligible stays
-- **Guests & rooms:** maintain guest profiles, view inventory, and update room status
-- **Housekeeping & maintenance:** assign/update service work and report room repairs
-- **Dining:** manage tables, menu items, and order tickets; settlement is simulated
-- **Finance:** review folios and record demo payments/refunds without collecting card data
-- **Reports:** local occupancy, revenue, and service summaries
-- **Team & property:** preview staff roles and edit property details
+- Overview with occupancy, arrivals, open tasks, folios, and guest movement
+- Front desk and reservations: search/create stays, check in/out, and cancel eligible stays
+- Guest profiles and room inventory/status
+- Housekeeping and maintenance work queues
+- Dining tables, menu items, and kitchen tickets
+- Local finance records and operational reports
+- Staff role previews and property details
 
-## Local demo data
+## Local sample data
 
-The app seeds sample guests, stays, rooms, staff, housekeeping jobs, dining orders, and invoices on first use. Edits persist in this browser using `localStorage`; they are not shared across browsers or devices. Use **Reset demo data** in the app navigation to restore the sample set.
+First use creates sample guests, stays, rooms, team members, service tasks, dining tickets, and folios. Edits persist in this browser using `localStorage`; they are not shared across browsers or devices. **Reset demo data** restores the sample property. This rebrand uses a new local storage key, leaving older demo records untouched in the browser.
 
-All records are illustrative. This demo does not connect to a real property system, process payments, send messages, synchronize bookings, or provide production-grade authentication. The existing `database.sqlite` file is retained but is not read or modified by the app.
+The sample is illustrative. It does not connect to a real property system, process payments, send messages, synchronize bookings, or provide production-grade authentication. The retained `database.sqlite` file is inactive and is not read or modified.
 
-## Design resources
+## Design references
 
-The interface uses the Lucide icon set and hotel/food photography loaded from Unsplash image URLs. Photo credits link to Unsplash; if an external image cannot load, the app displays a local visual fallback.
+The visual direction combines restrained heritage and landscape-led presentation with practical hotel-operations conventions. References reviewed:
+
+- [The Dwarika’s Collection](https://dwarikas.com/) — Nepali heritage, craft, and Himalayan retreat storytelling
+- [Hotel Barahi](https://barahi.com/) — homegrown Nepali hospitality and property experiences
+- [The Pavilions Hotels & Resorts](https://www.pavilionshotels.com/) — editorial destination imagery
+- [Mews hotel PMS](https://www.mews.com/en/property-management-system) — connected operations and guest experience
+- [Oracle Hospitality](https://www.oracle.com/hospitality/) — rooms, management, and point-of-sale operations
+
+“Seven-star” is treated as an aspirational visual direction, not a formal hotel rating or certification claim. The sample property and workflows are fictional.
+
+The interface uses Lucide icons and Unsplash-hosted hotel, dining, and mountain photography. Images have a local visual fallback if a remote image is unavailable.

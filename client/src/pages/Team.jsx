@@ -96,7 +96,7 @@ export default function Team() {
       </form>
       <section className="panel mt-5">
         <div className="panel-header"><div><h2 className="text-base font-semibold">Role guide</h2><p className="text-xs text-slate-500">This demo mirrors common single-property hotel team responsibilities.</p></div></div>
-        <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-3">{roleOptions.map((role) => <article key={role} className="border-b border-slate-100 p-4 sm:border-r"><div className="flex items-center gap-2"><Icon name={role === 'housekeeping' ? 'Sparkles' : role === 'finance' ? 'WalletCards' : role === 'maintenance' ? 'Wrench' : role === 'f_and_b_manager' || role === 'restaurant_staff' ? 'UtensilsCrossed' : 'UsersRound'} size={15} className="text-emerald-800" /><h3 className="text-xs font-semibold">{ROLE_LABELS[role]}</h3></div><p className="mt-2 text-[10px] leading-5 text-slate-500">{ROLE_ACCESS[role].map((module) => module.replace('_', ' ')).join(' · ')}</p></article>)}</div>
+        <div className="grid gap-0 sm:grid-cols-2 lg:grid-cols-3">{roleOptions.map((role) => <article key={role} className="border-b border-slate-100 p-4 sm:border-r"><div className="flex items-center gap-2"><Icon name={role === 'housekeeping' ? 'Sparkles' : role === 'finance' ? 'WalletCards' : role === 'maintenance' ? 'Wrench' : role === 'restaurant_staff' ? 'UtensilsCrossed' : 'UsersRound'} size={15} className="text-emerald-800" /><h3 className="text-xs font-semibold">{ROLE_LABELS[role]}</h3></div><p className="mt-2 text-[10px] leading-5 text-slate-500">{ROLE_ACCESS[role].map((module) => module.replace('_', ' ')).join(' · ')}</p></article>)}</div>
       </section>
     </div>
   );

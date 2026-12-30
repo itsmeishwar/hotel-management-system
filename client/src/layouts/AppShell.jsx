@@ -76,10 +76,10 @@ export default function AppShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7F8] text-slate-900">
+    <div className="min-h-screen bg-[#f4f1e9] text-slate-900">
       <aside className="sidebar hidden md:flex">
         <div className="brand-block">
-          <div className="brand-mark">G</div>
+          <div className="brand-mark">M</div>
           <div className="min-w-0">
             <p className="font-serif text-[17px] font-semibold leading-tight text-slate-900">{data?.property.name}</p>
             <p className="mt-1 truncate text-[11px] text-slate-500">{data?.property.location}</p>
@@ -87,8 +87,8 @@ export default function AppShell() {
         </div>
         <div className="px-5 pt-4">
           <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 px-3 py-2.5">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Demo workspace</p>
-            <p className="mt-0.5 text-[11px] text-emerald-700">Changes save in this browser</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-200">Private workspace</p>
+            <p className="mt-0.5 text-[11px] text-slate-300">Changes save on this device</p>
           </div>
         </div>
         <div className="flex-1 overflow-y-auto"><Navigation /></div>
@@ -117,9 +117,9 @@ export default function AppShell() {
               <p className="font-serif text-sm font-semibold">{data?.property.name}</p>
               <p className="text-[10px] text-slate-500">{ROLE_LABELS[user.role]}</p>
             </div>
-            <div className="hidden items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] text-slate-500 sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              Demo mode · Saved locally
+            <div className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white/70 px-3 py-1.5 text-[11px] text-slate-500 sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
+              Local workspace
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
@@ -136,10 +136,10 @@ export default function AppShell() {
           </div>
         </header>
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-40 bg-slate-950/30 md:hidden" onClick={() => setMobileMenuOpen(false)}>
-            <div className="h-full w-[290px] overflow-y-auto bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
+          <div className="fixed inset-0 z-40 bg-slate-950/45 md:hidden" onClick={() => setMobileMenuOpen(false)}>
+          <div className="mobile-nav-panel h-full w-[290px] overflow-y-auto shadow-xl" onClick={(event) => event.stopPropagation()}>
               <div className="brand-block">
-                <div className="brand-mark">G</div>
+                <div className="brand-mark">M</div>
                 <div><p className="font-serif text-base font-semibold">{data?.property.name}</p><p className="text-[11px] text-slate-500">{ROLE_LABELS[user.role]}</p></div>
               </div>
               <Navigation mobile onNavigate={() => setMobileMenuOpen(false)} />

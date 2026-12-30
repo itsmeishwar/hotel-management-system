@@ -8,6 +8,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Icon } from '../components/ui/Icon';
 import { addGuest, createReservation, setReservationStatus } from '../lib/localStore';
+import { money } from '../lib/formatters';
 
 const today = () => {
   const date = new Date();
@@ -114,7 +115,7 @@ export default function FrontDesk() {
             <Input label="Last name" value={form.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} required />
             <Input label="Email (optional)" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
             <Input label="Phone (optional)" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
-            <div><label className="field-label" htmlFor="walkin-room">Available room</label><select className="select-field" id="walkin-room" value={form.roomId} onChange={(event) => setForm({ ...form, roomId: event.target.value })} required><option value="">Select a room</option>{data.rooms.filter((room) => room.status === 'available').map((room) => <option key={room.id} value={room.id}>{room.roomNumber} · {room.roomType} · ${room.rate}/night</option>)}</select></div>
+            <div><label className="field-label" htmlFor="walkin-room">Available room</label><select className="select-field" id="walkin-room" value={form.roomId} onChange={(event) => setForm({ ...form, roomId: event.target.value })} required><option value="">Select a room</option>{data.rooms.filter((room) => room.status === 'available').map((room) => <option key={room.id} value={room.id}>{room.roomNumber} · {room.roomType} · {money(room.rate)}/night</option>)}</select></div>
             <Input label="Check-out date" type="date" min={today()} value={form.checkOut} onChange={(event) => setForm({ ...form, checkOut: event.target.value })} required />
             <div className="sm:col-span-2 lg:col-span-3"><Button type="submit" disabled={saving || !form.roomId}>{saving ? 'Saving stay…' : 'Create walk-in reservation'}</Button></div>
           </div>

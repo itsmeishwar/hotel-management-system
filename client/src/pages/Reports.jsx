@@ -7,8 +7,8 @@ import { MetricCard } from '../components/ui/MetricCard';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
+import { money } from '../lib/formatters';
 
-const money = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount || 0);
 const makeDate = (offset) => {
   const date = new Date();
   date.setDate(date.getDate() + offset);

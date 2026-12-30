@@ -8,6 +8,7 @@ import { Button } from '../components/ui/Button';
 import { PhotoImage } from '../components/ui/PhotoImage';
 import { Icon } from '../components/ui/Icon';
 import { setRoomStatus } from '../lib/localStore';
+import { money } from '../lib/formatters';
 
 const ROOM_STYLES = {
   available: 'border-emerald-200 bg-emerald-50/60 text-emerald-900',
@@ -41,7 +42,7 @@ export default function Rooms() {
     <div>
       <PageHeader title="Rooms & suites" subtitle="See room readiness at a glance and keep each floor moving smoothly." actions={<Link className="btn-primary" to="/maintenance"><Icon name="Wrench" size={16} /> Maintenance</Link>} />
       <section className="relative mb-5 h-36 overflow-hidden rounded-2xl bg-emerald-950 sm:h-44">
-        <PhotoImage src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1400&q=85" alt="Warm modern guest room at Grandview" credit className="absolute inset-0 h-full w-full opacity-55" />
+        <PhotoImage src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1600&q=90" alt="A mountain view above a quiet alpine valley" className="absolute inset-0 h-full w-full opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/85 via-emerald-950/35 to-transparent" />
         <div className="relative flex h-full max-w-xl flex-col justify-center px-6 text-white sm:px-8">
           <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-emerald-100">Stay ready</p>
@@ -98,7 +99,7 @@ export default function Rooms() {
           <div className="grid gap-5 p-5 md:grid-cols-[1fr_1.2fr]">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-wider text-slate-400">Floor</p><p className="mt-1 text-sm font-semibold">Floor {selected.floor}</p></div>
-              <div className="rounded-xl bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-wider text-slate-400">Nightly rate</p><p className="mt-1 text-sm font-semibold">${selected.rate}</p></div>
+              <div className="rounded-xl bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-wider text-slate-400">Nightly rate</p><p className="mt-1 text-sm font-semibold">{money(selected.rate)}</p></div>
               <div className="rounded-xl bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-wider text-slate-400">Housekeeping</p><p className="mt-1 text-sm font-semibold capitalize">{selected.housekeepingStatus.replace('_', ' ')}</p></div>
               <div className="rounded-xl bg-slate-50 p-4"><p className="text-[10px] uppercase tracking-wider text-slate-400">Capacity</p><p className="mt-1 text-sm font-semibold">{selected.capacity} guests</p></div>
             </div>

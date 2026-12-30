@@ -40,11 +40,9 @@ function HomeRedirect() {
   if (!user) return <Navigate to="/login" replace />;
   const firstModule = {
     front_desk: 'front-desk',
-    reservations: 'reservations',
     housekeeping: 'housekeeping',
     maintenance: 'maintenance',
     finance: 'finance',
-    f_and_b_manager: 'dining',
     restaurant_staff: 'dining'
   }[user.role] || 'overview';
   return <Navigate to={`/${firstModule}`} replace />;
